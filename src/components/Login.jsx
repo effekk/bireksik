@@ -16,6 +16,8 @@ export default function Login({ mode = 'signup', onBack, onSwitch }) {
   const [info, setInfo] = useState('')
   const [agreed, setAgreed] = useState(false)
   const [over18, setOver18] = useState(false)
+  // Otomatik odak yalnızca masaüstünde (mobilde klavyeyi zorla açmasın)
+  const autoFocusDesktop = typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches
 
   const mail = email.trim().toLowerCase()
   // Üye olurken sözleşme onayı + 18 yaş onayı zorunlu; girişte gerekmez (zaten üye)
@@ -75,7 +77,7 @@ export default function Login({ mode = 'signup', onBack, onSwitch }) {
               inputMode="email"
               autoComplete="email"
               spellCheck={false}
-              autoFocus
+              autoFocus={autoFocusDesktop}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="ornek@mail.com"
