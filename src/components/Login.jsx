@@ -71,6 +71,10 @@ export default function Login({ mode = 'signup', onBack, onSwitch }) {
             </p>
             <input
               type="email"
+              name="email"
+              inputMode="email"
+              autoComplete="email"
+              spellCheck={false}
               autoFocus
               value={email}
               onChange={(e) => setEmail(e.target.value)}

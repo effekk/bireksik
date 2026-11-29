@@ -832,3 +832,9 @@ html.reveal-ready .reveal.in { opacity: 1; transform: none; }
 .note-del .link.danger { color: #e0443e; }
 .note-del .link:disabled { opacity: .6; cursor: default; }
 .note-reported { display: inline-block; margin-top: 5px; font: 600 12px var(--font-body); color: #0e8f84; }
+
+/* --- Profesyonel cila: dokunma/kaydırma davranışı & sayı hizası (Web Interface Guidelines) --- */
+button, a, input, select, textarea, .seg-btn, .chip, .mode-btn { touch-action: manipulation; }
+button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
+.sheet, .dept-list, .notif-list, .invite-list { overscroll-behavior: contain; }
+.big, .slots, .wait-tag, .need, .tscore, .trust, .count, .meta { font-variant-numeric: tabular-nums; }

@@ -18,7 +18,7 @@ export default function Avatar({ user, className = '' }) {
   if (src) {
     return (
       <span className={'avatar has-photo ' + className}>
-        <img src={src} alt={user.name} />
+        <img src={src} alt={user.name} width="80" height="80" loading="lazy" decoding="async" />
       </span>
     )
   }
