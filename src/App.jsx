@@ -13,6 +13,7 @@ import Profile from './components/Profile.jsx'
 import People from './components/People.jsx'
 import PublicProfile from './components/PublicProfile.jsx'
 import Offers from './components/Offers.jsx'
+import Gallery from './components/Gallery.jsx'
 import Legal from './components/Legal.jsx'
 import Feedback from './components/Feedback.jsx'
 import GuestGate from './components/Guest.jsx'
@@ -26,7 +27,7 @@ function readRoute() {
   if (h.startsWith('mac-')) return { page: 'detail', id: h.slice(4) }
   if (h.startsWith('takdir-')) return { page: 'kudos', id: h.slice(7) }
   if (h.startsWith('kisi-')) return { page: 'person', id: h.slice(5) }
-  if (['olustur', 'profil', 'kisiler', 'teklifler', 'gizlilik', 'kvkk', 'kosullar'].includes(h)) return { page: h }
+  if (['olustur', 'profil', 'kisiler', 'teklifler', 'gizlilik', 'kvkk', 'kosullar', 'anilar'].includes(h)) return { page: h }
   return { page: 'maclar' }
 }
 
@@ -341,6 +342,7 @@ function MainApp({ profile, setProfile, email }) {
   else if (route.page === 'kisiler') body = <People onOpen={(id) => go('kisi-' + id)} />
   else if (route.page === 'person') body = <PublicProfile key={route.id} id={route.id} myMatches={matches.filter((m) => m.host === ME.id)} onOffer={sendOffer} onInvite={sendInvite} busy={busy} />
   else if (route.page === 'teklifler') body = <Offers incoming={offers.incoming} outgoing={offers.outgoing} onRespond={answerOffer} onCancel={withdrawOffer} busy={busy} />
+  else if (route.page === 'anilar') body = <Gallery />
   else if (['gizlilik', 'kvkk', 'kosullar'].includes(route.page)) body = <Legal page={route.page} />
   else body = <Feed matches={matches} onToggle={toggleJoin} pending={pending} reminders={reminders} onConfirm={confirmComing} onShare={setShareId} mySports={prefs.sports} />
 

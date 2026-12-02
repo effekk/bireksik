@@ -530,3 +530,14 @@ export async function adminRunRaffle() {
 }
 export const adminFlagMatch = (matchId, flag) => rpc('admin_flag_match', { p_match: matchId, p_flag: flag })
 export const adminDisqualify = (userId, flag) => rpc('admin_disqualify', { p_user: userId, p_flag: flag })
+
+// "Bu haftanın maçları" galerisi — son 7 günde oynanmış + fotoğraflı maçlar
+export async function loadGallery() {
+  const { data, error } = await supabase.rpc('gallery_matches')
+  if (error) throw error
+  return (data || []).map((r) => ({
+    matchId: r.match_id, sport: r.sport, place: r.place,
+    startsAt: r.starts_at ? new Date(r.starts_at) : null,
+    url: matchPhotoUrl(r.path), uploader: r.uploader, igConsent: r.ig_consent,
+  }))
+}
