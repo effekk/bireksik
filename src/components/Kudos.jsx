@@ -1,7 +1,48 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { ME, USERS } from '../data/mock.js'
 import { KUDOS, KUDOS_WINDOW_HOURS, NOTE_MAX, REPORT_REASONS } from '../lib/kudos.js'
+import { loadMatchPhoto, approveMatch } from '../lib/api.js'
+import { trError } from '../lib/supabase.js'
 import Avatar from './Avatar.jsx'
+
+// Maç fotoğrafını gör + "Bu maç oynandı" onayı (çekiliş geçerliliği için)
+function MatchConfirm({ matchId }) {
+  const [photo, setPhoto] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+
+  async function refresh() {
+    try { setPhoto(await loadMatchPhoto(matchId)) } catch (_) {} finally { setLoading(false) }
+  }
+  useEffect(() => { refresh() }, [matchId])
+  if (loading) return null
+
+  return (
+    <section className="kconfirm">
+      <h2>Bu maç oynandı mı?</h2>
+      {photo ? (
+        <>
+          <img className="kconfirm-img" src={photo.url} alt="Maç fotoğrafı" loading="lazy" decoding="async" />
+          <p className="meta small">{photo.approvals} onay · Maçın geçerli sayılması için yükleyen hariç en az 2 onay gerekiyor.</p>
+          {photo.mine ? (
+            <p className="meta small">Fotoğrafı sen yükledin; onayı diğer oyuncular verir.</p>
+          ) : photo.approvedByMe ? (
+            <p className="reported">Onayladın ✓</p>
+          ) : (
+            <button type="button" className="btn primary" disabled={busy}
+              onClick={async () => { setBusy(true); setErr(''); try { await approveMatch(matchId); await refresh() } catch (e) { setErr(trError(e)) } finally { setBusy(false) } }}>
+              {busy ? 'Gönderiliyor…' : 'Bu maç oynandı, onaylıyorum'}
+            </button>
+          )}
+        </>
+      ) : (
+        <p className="meta small">Henüz maç fotoğrafı yok. Maç sayfasından bir oyuncu fotoğraf ekleyince burada onaylayabilirsin.</p>
+      )}
+      {err && <p className="err">{err}</p>}
+    </section>
+  )
+}
 
 // Maç sonrası "Takdir et" ekranı.
 // Sadece o maçta birlikte oynadığın kişiler, maç başına kişi başı bir kez, maçtan sonra 48 saat.
@@ -112,6 +153,7 @@ export default function Kudos({ match, done, reports, onSubmit, onReport }) {
             Rozetler ve notlar kişinin profilinde herkese görünür. Takdirler Güven Puanını etkilemez.
             Takdir için {left} saatin kaldı.
           </p>
+          <MatchConfirm matchId={match.id} />
           <ul className="klist">
             {others.map((id) => (
               <PlayerCard
