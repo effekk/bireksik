@@ -22,7 +22,7 @@ export default function RafflePage() {
     <div className="raffle-page">
       <a href="#maclar" className="back">← Maçlar</a>
       <h1>Aralık Raket Çekilişi 🎾</h1>
-      <p className="meta">Aralık boyunca sahaya çık, her geçerli maç sana bir çekiliş hakkı kazandırsın. Ne kadar çok oynarsan kazanma şansın o kadar yüksek. 2 Ocak'ta canlı yayında çekiyoruz — ödül: bir padel raketi senin olabilir!</p>
+      <p className="meta">Aralık boyunca sahaya çık, her geçerli maç sana bir çekiliş hakkı kazandırsın. Ne kadar çok oynarsan kazanma şansın o kadar yüksek. 2 Ocak'ta çekiyoruz — ödül: bir padel raketi senin olabilir!</p>
 
       <section className="panel rp-mine">
         <div className="rp-big">
