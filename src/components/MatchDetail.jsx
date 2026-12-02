@@ -4,6 +4,7 @@ import TrustBadge from './TrustBadge.jsx'
 import { SPORT, ShareIcon } from './MatchCard.jsx'
 import Avatar, { usePhotos } from './Avatar.jsx'
 import { useGuest } from '../lib/guest.js'
+import MatchPhoto from './MatchPhoto.jsx'
 import { loadPeople } from '../lib/api.js'
 import { topKudos } from '../lib/kudos.js'
 import { instaUrl } from '../lib/util.js'
@@ -357,6 +358,8 @@ export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemo
           )}
         </section>
       </div>
+
+      {!guest && <MatchPhoto match={match} />}
     </div>
   )
 }
