@@ -21,8 +21,8 @@ export default function RafflePage() {
   return (
     <div className="raffle-page">
       <a href="#maclar" className="back">← Maçlar</a>
-      <h1>Aralık Raket Çekilişi</h1>
-      <p className="meta">7–31 Aralık arası oynadığın geçerli maçlar çekiliş hakkı kazandırır. Çekiliş 2 Ocak'ta. Tek ödül: bir padel raketi.</p>
+      <h1>Aralık Raket Çekilişi 🎾</h1>
+      <p className="meta">Aralık boyunca sahaya çık, her geçerli maç sana bir çekiliş hakkı kazandırsın. Ne kadar çok oynarsan kazanma şansın o kadar yüksek. 2 Ocak'ta canlı yayında çekiyoruz — ödül: bir padel raketi senin olabilir!</p>
 
       <section className="panel rp-mine">
         <div className="rp-big">
@@ -39,7 +39,7 @@ export default function RafflePage() {
             ))}
           </ul>
         ) : (
-          <p className="meta small">Henüz geçerli maçtan puanın yok. Geçerli maç: en az 3 kişi, fotoğraf eklenmiş ve en az 2 onay almış olmalı.</p>
+          <p className="meta small">Daha hakkın yok — ilk maçını oyna, fotoğrafı ekle, kadron onaylasın, hak cebe! Geçerli maç: en az 3 kişi + fotoğraf + en az 2 onay.</p>
         )}
       </section>
 
