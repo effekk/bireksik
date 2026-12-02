@@ -7,16 +7,18 @@ function fmtDate(d) {
 }
 
 // Aralık Raket Çekilişi — herkese açık sayfa: hakkın, kırılım, liderlik, kurallar.
-export default function RafflePage() {
+export default function RafflePage({ guest = false, onAuth }) {
   const [tickets, setTickets] = useState(null)
   const [points, setPoints] = useState([])
   const [board, setBoard] = useState([])
 
   useEffect(() => {
     loadLeaderboard().then(setBoard).catch(() => {})
-    myTickets().then(setTickets).catch(() => setTickets(0))
-    myPoints().then(setPoints).catch(() => {})
-  }, [])
+    if (!guest) {
+      myTickets().then(setTickets).catch(() => setTickets(0))
+      myPoints().then(setPoints).catch(() => {})
+    }
+  }, [guest])
 
   return (
     <div className="raffle-page">
@@ -24,24 +26,32 @@ export default function RafflePage() {
       <h1>Aralık Raket Çekilişi 🎾</h1>
       <p className="meta">Aralık boyunca sahaya çık, her geçerli maç sana bir çekiliş hakkı kazandırsın. Ne kadar çok oynarsan kazanma şansın o kadar yüksek. 2 Ocak'ta çekiyoruz — Ödül: Bir Padel Raketi Senin Olabilir!</p>
 
-      <section className="panel rp-mine">
-        <div className="rp-big">
-          <span className="rp-num">{tickets ?? '—'}</span>
-          <span className="rp-lbl">çekiliş hakkın</span>
-        </div>
-        {points.length > 0 ? (
-          <ul className="rp-breakdown">
-            {points.map((p, i) => (
-              <li key={p.matchId + p.kind + i}>
-                <span>{fmtDate(p.startsAt)} · {p.place}</span>
-                <b>+{p.pts} {p.kind === 'host' ? '(maç açtın)' : ''}</b>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="meta small">Daha hakkın yok — ilk maçını oyna, fotoğrafı ekle, kadron onaylasın, hak cebe! Geçerli maç: en az 3 kişi + fotoğraf + en az 2 onay.</p>
-        )}
-      </section>
+      {guest ? (
+        <section className="panel rp-join">
+          <h2>Çekilişe katıl</h2>
+          <p>Hak kazanmak için BirEksik'e üye ol — ücretsiz. Aralık boyunca oynadığın her geçerli maç sana çekiliş hakkı kazandırır.</p>
+          <button type="button" className="btn primary big" onClick={() => onAuth?.('signup')}>Üye ol — ücretsiz</button>
+        </section>
+      ) : (
+        <section className="panel rp-mine">
+          <div className="rp-big">
+            <span className="rp-num">{tickets ?? '—'}</span>
+            <span className="rp-lbl">çekiliş hakkın</span>
+          </div>
+          {points.length > 0 ? (
+            <ul className="rp-breakdown">
+              {points.map((p, i) => (
+                <li key={p.matchId + p.kind + i}>
+                  <span>{fmtDate(p.startsAt)} · {p.place}</span>
+                  <b>+{p.pts} {p.kind === 'host' ? '(maç açtın)' : ''}</b>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="meta small">Daha hakkın yok — ilk maçını oyna, fotoğrafı ekle, kadron onaylasın, hak cebe! Geçerli maç: en az 3 kişi + fotoğraf + en az 2 onay.</p>
+          )}
+        </section>
+      )}
 
       <section className="panel">
         <h2>Liderlik tablosu</h2>

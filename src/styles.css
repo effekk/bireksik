@@ -916,3 +916,5 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 .rules p{color:var(--ink);font-size:15px;margin:0 0 6px;line-height:1.6}
 .rules ul,.rules ol{margin:4px 0 8px;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .rules li{font-size:15px;line-height:1.5}
+.rp-join{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.rp-join .btn{align-self:stretch;text-align:center}

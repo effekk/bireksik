@@ -7,12 +7,14 @@ import Feed from './Feed.jsx'
 import MatchDetail from './MatchDetail.jsx'
 import Legal from './Legal.jsx'
 import Login from './Login.jsx'
+import RafflePage from './RafflePage.jsx'
 
 // Üye olmadan girilebilecek sayfalar: karşılama + maç listesi, maç detayı, yasal metinler.
 // Diğer sayfalara (maç aç, profil, kişiler, teklifler) basınca üyeliğe yönlendiririz.
 function readGuestHash() {
   const h = window.location.hash.replace('#', '')
   if (h.startsWith('mac-')) return { page: 'detail', id: h.slice(4) }
+  if (h === 'cekilis') return { page: 'cekilis' }
   if (['gizlilik', 'kvkk', 'kosullar'].includes(h)) return { page: 'legal', which: h }
   if (['olustur', 'profil', 'kisiler', 'teklifler'].includes(h) || h.startsWith('takdir-')) return { page: 'gated' }
   return { page: 'maclar' }
@@ -121,6 +123,8 @@ function GuestApp({ onAuth }) {
         )}
       </main>
     )
+  } else if (route.page === 'cekilis') {
+    body = <main className="wrap page" key="cekilis"><RafflePage guest onAuth={onAuth} /></main>
   } else if (route.page === 'legal') {
     body = <main className="wrap page" key={route.which}><Legal page={route.which} /></main>
   } else {
@@ -142,6 +146,7 @@ function GuestApp({ onAuth }) {
       <footer className="foot wrap">
         <p className="foot-note">Öneri, istek ya da şikayetin mi var? <button type="button" className="link" onClick={() => onAuth('signup')}>Üye ol</button>, bize ileti bırak.</p>
         <nav className="foot-links">
+          <a href="#cekilis">🎾 Aralık Raket Çekilişi</a>
           <a href="#kosullar">Kullanım Koşulları</a>
           <a href="#gizlilik">Gizlilik</a>
           <a href="#kvkk">KVKK</a>

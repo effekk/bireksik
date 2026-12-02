@@ -59,7 +59,7 @@ export default function Feed({ matches, onToggle, pending = [], reminders = [], 
       </div>
 
       <a href="#anilar" className="gal-link">📸 Bu Haftanın Maçları — Sahadan Kareler →</a>
-      <a href="#cekilis" className="gal-link raffle-link">🎾 Aralık Raket Çekilişi — Hakkını Gör →</a>
+      <a href="#cekilis" className="gal-link raffle-link">🎾 Aralık Raket Çekilişi — Detayları Gör →</a>
 
       {days.length === 0 && (
         <div className="empty-state">
