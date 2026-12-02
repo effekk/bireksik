@@ -909,3 +909,10 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 .ar-ig{background:color-mix(in srgb,var(--pitch) 16%,var(--bg));color:var(--pitch);font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
 .ar-flag{background:#f3d6d4;color:#b1322b;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
 .danger-link{color:#d0453e}
+
+/* --- Çekiliş kuralları --- */
+.rules h3{font-size:16px;margin:18px 0 6px}
+.rules h3:first-of-type{margin-top:10px}
+.rules p{color:var(--ink);font-size:15px;margin:0 0 6px;line-height:1.6}
+.rules ul,.rules ol{margin:4px 0 8px;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.rules li{font-size:15px;line-height:1.5}
