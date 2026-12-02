@@ -58,8 +58,8 @@ export default function Feed({ matches, onToggle, pending = [], reminders = [], 
         <a href="#olustur" className="btn primary">+ Maç aç</a>
       </div>
 
-      <a href="#anilar" className="gal-link">📸 Bu haftanın maçları — sahadan kareler →</a>
-      <a href="#cekilis" className="gal-link raffle-link">🎾 Aralık Raket Çekilişi — hakkını gör →</a>
+      <a href="#anilar" className="gal-link">📸 Bu Haftanın Maçları — Sahadan Kareler →</a>
+      <a href="#cekilis" className="gal-link raffle-link">🎾 Aralık Raket Çekilişi — Hakkını Gör →</a>
 
       {days.length === 0 && (
         <div className="empty-state">
