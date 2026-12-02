@@ -2,6 +2,7 @@
 // Veritabanındaki satırları, bileşenlerin kullandığı şekle çevirir.
 import { supabase } from './supabase.js'
 import { ME, USERS, SPORTS } from '../data/mock.js'
+import { compressImage, sha256Hex } from './photo.js'
 
 const SPORT_LABEL = Object.fromEntries(SPORTS.map((s) => [s.key, s.label]))
 
@@ -428,3 +429,104 @@ export const removeParticipant = (matchId, userId) => rpc('remove_participant', 
 export const setMatchSide = (matchId, side) => rpc('set_match_side', { p_match: matchId, p_side: side })
 
 export const cancelOffer = (id) => rpc('cancel_offer', { p_offer: id })
+
+// ============================================================
+// Aralık Raket Çekilişi — maç fotoğrafı, onay, puan/çekiliş
+// ============================================================
+
+const PHOTO_BUCKET = 'match-photos'
+
+export function matchPhotoUrl(path) {
+  if (!path) return null
+  return supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl
+}
+
+// Maç fotoğrafını + onay durumunu getir
+export async function loadMatchPhoto(matchId) {
+  const [{ data: photo }, { data: apps }] = await Promise.all([
+    supabase.from('match_photos').select('uploader, path, ig_consent, created_at').eq('match_id', matchId).maybeSingle(),
+    supabase.from('match_photo_approvals').select('voter').eq('match_id', matchId),
+  ])
+  if (!photo) return null
+  const voters = (apps || []).map((a) => a.voter)
+  return {
+    uploader: photo.uploader,
+    path: photo.path,
+    url: matchPhotoUrl(photo.path),
+    igConsent: photo.ig_consent,
+    createdAt: photo.created_at,
+    approvals: voters.length,
+    approvedByMe: voters.includes(ME.id),
+    mine: photo.uploader === ME.id,
+  }
+}
+
+// Fotoğraf yükle: sıkıştır → hash → kaydı al (hash/pencere/oyuncu kontrolü sunucuda) → storage'a yükle
+export async function uploadMatchPhoto(matchId, file, consent) {
+  const blob = await compressImage(file)
+  const hash = await sha256Hex(blob)
+  const path = `${matchId}/${hash}.jpg`
+
+  // önce eski fotoğrafı (farklı dosya adıysa) temizlemek için mevcut yolu al
+  const { data: existing } = await supabase.from('match_photos').select('path').eq('match_id', matchId).maybeSingle()
+
+  // kaydı oluştur/güncelle (dup hash / süre / oyuncu burada reddedilir)
+  const { error: rpcErr } = await supabase.rpc('claim_match_photo', {
+    p_match: matchId, p_hash: hash, p_path: path, p_consent: !!consent,
+  })
+  if (rpcErr) throw rpcErr
+
+  // görseli yükle
+  const { error: upErr } = await supabase.storage.from(PHOTO_BUCKET).upload(path, blob, {
+    contentType: 'image/jpeg', upsert: true,
+  })
+  if (upErr) throw upErr
+
+  // eski dosya farklıysa sil (çöp bırakma)
+  if (existing?.path && existing.path !== path) {
+    await supabase.storage.from(PHOTO_BUCKET).remove([existing.path])
+  }
+  return { path, url: matchPhotoUrl(path) }
+}
+
+// "Bu maç oynandı" onayı
+export const approveMatch = (matchId) => rpc('approve_match', { p_match: matchId })
+
+// Çekiliş: kendi hakkım + puan kırılımım
+export async function myTickets() {
+  const { data, error } = await supabase.rpc('my_tickets')
+  if (error) throw error
+  return data || 0
+}
+export async function myPoints() {
+  const { data, error } = await supabase.rpc('my_points')
+  if (error) throw error
+  return (data || []).map((r) => ({
+    matchId: r.match_id, place: r.place, startsAt: r.starts_at ? new Date(r.starts_at) : null,
+    pts: r.pts, kind: r.kind,
+  }))
+}
+export async function loadLeaderboard() {
+  const { data, error } = await supabase.rpc('leaderboard')
+  if (error) throw error
+  return data || []
+}
+
+// Admin
+export async function adminRaffleList() {
+  const { data, error } = await supabase.rpc('admin_raffle_list')
+  if (error) throw error
+  return (data || []).map((r) => ({ userId: r.user_id, name: r.name, tickets: r.tickets }))
+}
+export async function adminRaffleStatus() {
+  const { data, error } = await supabase.rpc('admin_raffle_status')
+  if (error) throw error
+  return (data && data[0]) || null
+}
+export async function adminRunRaffle() {
+  const { data, error } = await supabase.rpc('admin_run_raffle')
+  if (error) throw error
+  return data || []
+}
+export const adminFlagMatch = (matchId, flag) => rpc('admin_flag_match', { p_match: matchId, p_flag: flag })
+export const adminDisqualify = (userId, flag) => rpc('admin_disqualify', { p_user: userId, p_flag: flag })
