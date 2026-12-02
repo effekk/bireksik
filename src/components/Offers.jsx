@@ -23,6 +23,13 @@ function detailLine(o) {
 
 const kindTag = (o) => (o.kind === 'invite' ? 'Davet' : 'Teklif')
 
+// Teklifin/davetin ait olduğu tarih geçti mi? (işlem yapılamaz)
+function offerDate(o) {
+  const m = o.kind === 'invite' ? o.match : o
+  return m?.startsAt || o.startsAt || null
+}
+const isPast = (o) => { const d = offerDate(o); return !!d && d.getTime() < Date.now() }
+
 function Row({ o, who, children }) {
   const user = USERS[who]
   return (
@@ -55,8 +62,14 @@ export default function Offers({ incoming, outgoing, onRespond, onCancel, busy }
         <ul className="offer-list">
           {pending.map((o) => (
             <Row key={o.id} o={o} who={o.from}>
-              <button className="btn primary sm" disabled={busy} onClick={() => onRespond(o.id, true)}>Kabul et</button>
-              <button className="btn ghost sm" disabled={busy} onClick={() => onRespond(o.id, false)}>Reddet</button>
+              {isPast(o) ? (
+                <span className="or-status expired">Tarihi geçti</span>
+              ) : (
+                <>
+                  <button className="btn primary sm" disabled={busy} onClick={() => onRespond(o.id, true)}>Kabul et</button>
+                  <button className="btn ghost sm" disabled={busy} onClick={() => onRespond(o.id, false)}>Reddet</button>
+                </>
+              )}
             </Row>
           ))}
         </ul>
@@ -83,7 +96,9 @@ export default function Offers({ incoming, outgoing, onRespond, onCancel, busy }
           {outgoing.map((o) => (
             <Row key={o.id} o={o} who={o.to}>
               {o.status === 'pending'
-                ? <button className="btn ghost sm" disabled={busy} onClick={() => onCancel(o.id)}>Geri çek</button>
+                ? (isPast(o)
+                    ? <span className="or-status expired">Tarihi geçti</span>
+                    : <button className="btn ghost sm" disabled={busy} onClick={() => onCancel(o.id)}>Geri çek</button>)
                 : <span className={'or-status ' + o.status}>{STATUS[o.status]}</span>}
               {o.status === 'accepted' && o.match && <a className="link" href={'#mac-' + o.match.id}>Maça git</a>}
             </Row>

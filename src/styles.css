@@ -838,3 +838,4 @@ button, a, input, select, textarea, .seg-btn, .chip, .mode-btn { touch-action: m
 button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 .sheet, .dept-list, .notif-list, .invite-list { overscroll-behavior: contain; }
 .big, .slots, .wait-tag, .need, .tscore, .trust, .count, .meta { font-variant-numeric: tabular-nums; }
+.or-status.expired{color:var(--muted,#8a8f98);background:color-mix(in srgb,#8a8f98 14%,transparent);padding:4px 10px;border-radius:999px;font-weight:600;font-size:13px}
