@@ -30,7 +30,7 @@ export default function RafflePage({ guest = false, onAuth }) {
         <section className="panel rp-join">
           <h2>Çekilişe katıl</h2>
           <p>Hak kazanmak için BirEksik'e üye ol — ücretsiz. Aralık boyunca oynadığın her geçerli maç sana çekiliş hakkı kazandırır.</p>
-          <button type="button" className="btn primary big" onClick={() => onAuth?.('signup')}>Üye ol — ücretsiz</button>
+          <button type="button" className="btn primary big" onClick={() => onAuth?.('signup')}>BirEksik'e ücretsiz üye ol</button>
         </section>
       ) : (
         <section className="panel rp-mine">
