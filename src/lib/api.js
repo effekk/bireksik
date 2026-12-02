@@ -541,3 +541,18 @@ export async function loadGallery() {
     url: matchPhotoUrl(r.path), uploader: r.uploader, igConsent: r.ig_consent,
   }))
 }
+
+export async function adminAllPlayers() {
+  const { data, error } = await supabase.rpc('admin_all_players')
+  if (error) throw error
+  return (data || []).map((r) => ({ userId: r.user_id, name: r.name, tickets: r.tickets, disqualified: r.disqualified }))
+}
+export async function adminPhotos() {
+  const { data, error } = await supabase.rpc('admin_photos')
+  if (error) throw error
+  return (data || []).map((r) => ({
+    matchId: r.match_id, place: r.place, startsAt: r.starts_at ? new Date(r.starts_at) : null,
+    uploader: r.uploader, igConsent: r.ig_consent, flagged: r.flagged, approvals: r.approvals,
+    url: matchPhotoUrl(r.path),
+  }))
+}

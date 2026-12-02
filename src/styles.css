@@ -866,3 +866,46 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 .gal-meta{padding:12px;display:flex;flex-direction:column;gap:4px}
 .gal-meta b{font-size:15px}
 .gal-meta small{color:var(--muted);font-size:13px}
+
+/* --- Çekiliş (profil rozeti + sayfa + admin) --- */
+.raffle-link{background:color-mix(in srgb,var(--pitch) 10%,var(--bg));border-color:color-mix(in srgb,var(--pitch) 30%,var(--bg))}
+.raffle-badge{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,var(--pitch),var(--pitch-deep,#0f3d27));color:#fff;border-radius:16px;padding:16px 18px;margin:12px 0}
+.raffle-badge .rb-n{font-family:var(--font-head,Sora),sans-serif;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;display:block;line-height:1}
+.raffle-badge .rb-l{font-size:13px;opacity:.9}
+.raffle-badge .rb-cta{font-weight:700;font-size:14px;text-align:right}
+
+.raffle-page .panel{margin-top:14px}
+.rp-mine{display:flex;flex-direction:column;gap:12px}
+.rp-big{display:flex;align-items:baseline;gap:10px}
+.rp-num{font-family:var(--font-head,Sora),sans-serif;font-size:44px;font-weight:800;color:var(--pitch);font-variant-numeric:tabular-nums;line-height:1}
+.rp-lbl{color:var(--muted);font-weight:600}
+.rp-breakdown{list-style:none;display:flex;flex-direction:column;gap:6px}
+.rp-breakdown li{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-bottom:1px solid var(--line,#e3ebe4);padding-bottom:6px}
+.rp-breakdown b{color:var(--pitch);white-space:nowrap}
+.rp-board{list-style:none;counter-reset:none;display:flex;flex-direction:column;gap:4px}
+.rp-board li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line,#e3ebe4)}
+.rp-board .rp-rank{width:26px;height:26px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-weight:700;font-size:13px;flex:0 0 auto}
+.rp-board .rp-name{flex:1}
+.rp-board b{font-variant-numeric:tabular-nums}
+
+.admin-raffle .panel{margin-top:14px}
+.ar-draw{text-align:center}
+.ar-winners{display:flex;flex-direction:column;gap:10px}
+.ar-win-row{display:flex;align-items:center;justify-content:center;gap:12px;font-size:20px}
+.ar-role{font-size:12px;font-weight:800;letter-spacing:.08em;background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 10px}
+.ar-role.asil{background:var(--pitch);color:#fff}
+.ar-list{list-style:none;display:flex;flex-direction:column;gap:2px}
+.ar-list li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line,#e3ebe4)}
+.ar-list li.dq{opacity:.5}
+.ar-list .ar-nm{flex:1}
+.ar-list .ar-tk{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ar-photos{list-style:none;display:flex;flex-direction:column;gap:12px}
+.ar-photos li{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line,#e3ebe4);padding-bottom:12px}
+.ar-photos li.flagged{opacity:.6}
+.ar-thumb{width:72px;height:72px;flex:0 0 auto;border-radius:10px;overflow:hidden;background:var(--surface)}
+.ar-thumb img{width:100%;height:100%;object-fit:cover}
+.ar-pmeta{flex:1;display:flex;flex-direction:column;gap:3px}
+.ar-badges{display:flex;gap:6px;margin-top:2px}
+.ar-ig{background:color-mix(in srgb,var(--pitch) 16%,var(--bg));color:var(--pitch);font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
+.ar-flag{background:#f3d6d4;color:#b1322b;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
+.danger-link{color:#d0453e}

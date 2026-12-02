@@ -1,6 +1,6 @@
 import { GENDERS, ME, POSITIONS, SPORTS, USERS } from '../data/mock.js'
 import { cleanInstagram, instaUrl, SKILL_LEVELS } from '../lib/util.js'
-import { loadMyProfileExtras } from '../lib/api.js'
+import { loadMyProfileExtras, myTickets } from '../lib/api.js'
 import { KUDOS, KUDOS_BY_KEY } from '../lib/kudos.js'
 import { useEffect, useRef, useState } from 'react'
 import { PENALTIES, trustTier } from '../lib/trust.js'
@@ -196,6 +196,18 @@ function AlertPrefs({ alerts, onAlert }) {
   )
 }
 
+// Aralık Raket Çekilişi — profilde çekiliş hakkı
+function RaffleBadge() {
+  const [n, setN] = useState(null)
+  useEffect(() => { myTickets().then(setN).catch(() => setN(0)) }, [])
+  return (
+    <a href="#cekilis" className="raffle-badge">
+      <div><span className="rb-n">{n ?? '—'}</span><span className="rb-l">çekiliş hakkın</span></div>
+      <span className="rb-cta">🎾 Aralık Raket Çekilişi →</span>
+    </a>
+  )
+}
+
 export default function Profile({ prefs, onPrefs, onSaveInfo, alerts = {}, onAlert = () => {}, email, onLogout }) {
   const [editing, setEditing] = useState(false)
   const [notes, setNotes] = useState([])
@@ -226,6 +238,8 @@ export default function Profile({ prefs, onPrefs, onSaveInfo, alerts = {}, onAle
           )}
         </div>
       </section>
+
+      <RaffleBadge />
 
       <section className={'trust-panel trust-' + t.key}>
         <div className="tp-score">
