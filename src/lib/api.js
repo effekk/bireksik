@@ -64,6 +64,7 @@ function toMatch(r) {
     ready: r.ready,
     wanted: r.wanted || {},
     joins: joins.map((j) => ({ u: j.user_id, plus: j.plus, ...(j.team ? { team: j.team } : {}), ...(j.pos ? { pos: j.pos } : {}) })),
+    hostPos: r.host_pos || 'Üst',
     waitlist: wait.map((w) => w.user_id),
     confirmed: Object.fromEntries(joins.filter((j) => j.confirmed).map((j) => [j.user_id, true])),
     host: r.host,
@@ -427,6 +428,7 @@ export const removeParticipant = (matchId, userId) => rpc('remove_participant', 
 
 // Padel: katıldıktan sonra taraf değiştir (Üst/Alt)
 export const setMatchSide = (matchId, side) => rpc('set_match_side', { p_match: matchId, p_side: side })
+export const setHostSide = (matchId, side) => rpc('set_host_side', { p_match: matchId, p_side: side })
 
 export const cancelOffer = (id) => rpc('cancel_offer', { p_offer: id })
 

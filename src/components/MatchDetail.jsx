@@ -28,10 +28,12 @@ function PadelCourt({ match, onPick, canPick }) {
     { x: 80, y: 70, side: 'Üst' }, { x: 220, y: 70, side: 'Üst' },
     { x: 80, y: 190, side: 'Alt' }, { x: 220, y: 190, side: 'Alt' },
   ]
-  // Oyuncuları seçtikleri tarafa yerleştir (Üst = maçı açanın tarafı)
-  const top = [{ u: match.host }]
-  for (let i = 1; i < match.ready; i++) top.push({ u: match.host, guest: true })
+  // Oyuncuları seçtikleri tarafa yerleştir (host kendi tarafını seçer: match.hostPos)
+  const top = []
   const bot = []
+  const hostArr = match.hostPos === 'Alt' ? bot : top
+  hostArr.push({ u: match.host })
+  for (let i = 1; i < match.ready; i++) hostArr.push({ u: match.host, guest: true })
   for (const j of (match.joins || [])) {
     const party = [{ u: j.u }, ...Array.from({ length: j.plus || 0 }, () => ({ u: j.u, guest: true }))]
     const dest = j.pos === 'Alt' ? bot : j.pos === 'Üst' ? top : (top.length <= bot.length ? top : bot)
@@ -181,7 +183,7 @@ function defaultPos(match, preferred) {
   return Object.keys(open)[0] || 'Fark etmez'
 }
 
-export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemove = () => {}, onInvite = () => {}, onSwitchSide = () => {}, myPositions = [] }) {
+export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemove = () => {}, onInvite = () => {}, onSwitchSide = () => {}, onSetHostSide = () => {}, myPositions = [] }) {
   const guest = useGuest()
   const [showInvite, setShowInvite] = useState(false)
   // Katılımcı adı: misafirde bulanık, kendinde düz, başkalarında profiline link
@@ -215,9 +217,11 @@ export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemo
   const padelPlayers = match.sport === 'padel' && match.mode !== 'team'
   const canSwitchCourt = padelPlayers && !guest && Boolean(mine) && !mine.team && !full
   const canJoinCourt = padelPlayers && !guest && !isHost && !mine && !full
-  const canPickSide = canJoinCourt || canSwitchCourt
+  const canHostSwitch = padelPlayers && !guest && isHost && !full
+  const canPickSide = canJoinCourt || canSwitchCourt || canHostSwitch
   const pickSide = (side) => {
-    if (mine) onSwitchSide(match.id, side)
+    if (isHost) onSetHostSide(match.id, side)
+    else if (mine) onSwitchSide(match.id, side)
     else onToggle(match.id, { pos: side, plus: Math.min(plus, Math.max(0, empty - 1)) })
   }
 
@@ -287,7 +291,7 @@ export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemo
 
         <section className="detail-board">
           {match.sport === 'padel' && <PadelCourt match={match} onPick={pickSide} canPick={canPickSide} />}
-          {canPickSide && <p className="court-hint">{mine ? 'Taraf değiştirmek için boş yere dokun.' : 'Tarafını seçmek için korttaki boş yere dokun.'}</p>}
+          {canPickSide && <p className="court-hint">{(mine || isHost) ? 'Taraf değiştirmek için boş yere dokun.' : 'Tarafını seçmek için korttaki boş yere dokun.'}</p>}
           <h2>{needText(match)}</h2>
           <ul className="roster">
             <li className="hostrow">
