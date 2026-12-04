@@ -3,7 +3,7 @@ import { ME } from '../data/mock.js'
 import { trError } from '../lib/supabase.js'
 import {
   adminAllPlayers, adminPhotos, adminRaffleStatus, adminRunRaffle,
-  adminFlagMatch, adminDisqualify,
+  adminFlagMatch, adminDisqualify, adminSourceCounts,
 } from '../lib/api.js'
 
 function fmtDT(d) {
@@ -17,6 +17,7 @@ export default function AdminRaffle() {
   const [photos, setPhotos] = useState([])
   const [status, setStatus] = useState(null)   // {drawn_at, winner, backup1, backup2}
   const [result, setResult] = useState(null)   // [{role,name,tickets}]
+  const [sources, setSources] = useState([])   // [{source, members}]
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
 
@@ -25,6 +26,8 @@ export default function AdminRaffle() {
       const [pl, ph, st] = await Promise.all([adminAllPlayers(), adminPhotos(), adminRaffleStatus()])
       setPlayers(pl); setPhotos(ph); setStatus(st)
     } catch (e) { setErr(trError(e)) }
+    // Kaynak sayımı ayrı: migration henüz çalışmadıysa sayfayı bozmasın
+    adminSourceCounts().then(setSources, () => {})
   }
   useEffect(() => { refresh() }, [])
 
@@ -87,6 +90,22 @@ export default function AdminRaffle() {
           </>
         )}
       </section>
+
+      {/* ÜYE KAYNAĞI (reklam ölçümü) */}
+      {sources.length > 0 && (
+        <section className="panel">
+          <h2>Üye kaynağı</h2>
+          <p className="meta small">Hangi kaynaktan kaç kişi üye oldu. Reklam linki: bireksik.com/?utm_source=meta&utm_campaign=cekilis</p>
+          <ul className="ar-list">
+            {sources.map((s) => (
+              <li key={s.source}>
+                <span className="ar-nm">{s.source === 'meta' ? '📣 Meta (reklam)' : s.source}</span>
+                <b className="ar-tk">{s.members} üye</b>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* KATILIMCILAR */}
       <section className="panel">

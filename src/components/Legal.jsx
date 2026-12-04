@@ -20,7 +20,9 @@ function Privacy() {
       <h2>Hizmet sağlayıcılar</h2>
       <p>Altyapı için güvenilir üçüncü taraf hizmetler kullanırız: barındırma ve veritabanı (Supabase, Cloudflare) ve e-posta gönderimi (Resend). Verilerin bu hizmetlerin sunucularında işlenir; bu sağlayıcılar verileri yalnızca bize hizmet vermek için işler.</p>
       <h2>Çerezler ve yerel depolama</h2>
-      <p>Oturumunu açık tutmak için tarayıcının yerel depolaması (localStorage) kullanılır. Reklam veya takip amaçlı çerez kullanmıyoruz.</p>
+      <p>Oturumunu açık tutmak için tarayıcının yerel depolaması (localStorage) kullanılır; bu, hizmetin çalışması için gereklidir ve onay gerektirmez.</p>
+      <h2>Meta Pixel (pazarlama çerezi)</h2>
+      <p>Instagram/Facebook'ta verdiğimiz reklamların işe yarayıp yaramadığını ölçmek için Meta Pixel (Meta Platforms, Inc.) kullanıyoruz. Pixel yalnızca çerez bandında <b>"Kabul et"</b>e basarsan yüklenir; reddedersen hiç yüklenmez ve seçimin tarayıcında saklanır. Pixel'e isim, e-posta veya telefon gibi kişisel bilgi göndermeyiz; yalnızca sayfa görüntüleme, üyelik tamamlama, maç açma ve maça katılma gibi anonim olaylar ile — maç olaylarında — spor adı iletilir. Bu veriler Meta'nın sunucularında işlenir. Dilediğin zaman tarayıcının çerezlerini temizleyerek onayını geri alabilirsin.</p>
       <h2>Saklama ve silme</h2>
       <p>Verilerini hesabın aktif olduğu sürece saklarız. Hesabının ve verilerinin silinmesini istersen <a href={'mailto:' + CONTACT}>{CONTACT}</a> adresinden bize yazman yeterli.</p>
       <h2>Haklarına ilişkin</h2>

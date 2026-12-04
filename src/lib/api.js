@@ -558,3 +558,8 @@ export async function adminPhotos() {
     url: matchPhotoUrl(r.path),
   }))
 }
+export async function adminSourceCounts() {
+  const { data, error } = await supabase.rpc('admin_source_counts')
+  if (error) throw error
+  return (data || []).map((r) => ({ source: r.source, members: r.members }))
+}

@@ -918,3 +918,24 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 .rules li{font-size:15px;line-height:1.5}
 .rp-join{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .rp-join .btn{align-self:stretch;text-align:center}
+
+/* ---------- Çerez onay bandı ---------- */
+.cookie-bar {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 70;
+  width: min(680px, calc(100% - 24px));
+  display: flex; align-items: center; gap: 16px;
+  background: var(--bg); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 16px;
+  padding: 14px 18px; box-shadow: 0 12px 40px rgb(0 0 0 / .22);
+  animation: up .25s ease;
+}
+.cookie-bar .cookie-text { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); flex: 1; }
+.cookie-bar .cookie-text a { color: var(--ink); text-decoration: underline; }
+.cookie-bar .cookie-btns { display: flex; gap: 8px; flex-shrink: 0; }
+.cookie-bar .cookie-btns .btn { padding: 9px 16px; font-size: 14px; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .cookie-bar { animation: none; } }
+@media (max-width: 560px) {
+  .cookie-bar { flex-direction: column; align-items: stretch; gap: 12px; bottom: 10px; padding: 14px; }
+  .cookie-bar .cookie-btns { width: 100%; }
+  .cookie-bar .cookie-btns .btn { flex: 1; }
+}

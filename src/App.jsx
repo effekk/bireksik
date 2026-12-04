@@ -22,6 +22,7 @@ import GuestGate from './components/Guest.jsx'
 import Welcome from './components/Welcome.jsx'
 import { PhotoContext } from './components/Avatar.jsx'
 import { supabase, trError } from './lib/supabase.js'
+import { trackMatchCreated, trackMatchJoined, getSource } from './lib/pixel.js'
 
 // Basit sayfa yönlendirme: adres çubuğundaki #maclar, #mac-m1, #takdir-p1, #olustur, #profil
 function readRoute() {
@@ -114,6 +115,9 @@ export default function App() {
       Object.assign(ME, { name: data.name, age: data.age || null, gender: data.gender || '', instagram: data.instagram || '', photo: data.photo_url || undefined })
       // Sözleşme onay zamanını kaydet (sütun yoksa sessizce geç; onboarding'i bozma)
       supabase.from('profiles').update({ terms_accepted_at: new Date().toISOString() }).eq('id', profile.id).then(() => {}, () => {})
+      // Reklam kaynağı (utm_source). Sütun yoksa sessizce geç; onboarding'i bozma.
+      const src = getSource()
+      if (src) supabase.from('profiles').update({ source: src }).eq('id', profile.id).then(() => {}, () => {})
       setProfile(data)
     }
     return <Welcome onDone={completeOnboarding} />
@@ -273,7 +277,10 @@ function MainApp({ profile, setProfile, email }) {
     }
     const plus = Math.max(0, Math.min(opts.plus || 0, left(m) - 1))
     return run(
-      () => rpc('join_match', { p_match: id, p_plus: plus, p_team: opts.team || null, p_pos: opts.pos || null }),
+      async () => {
+        await rpc('join_match', { p_match: id, p_plus: plus, p_team: opts.team || null, p_pos: opts.pos || null })
+        trackMatchJoined(m.sport) // Meta Pixel: maça katıldı (katılım başarılı olduktan sonra)
+      },
       opts.team ? `${opts.team} maça eklendi!` : opts.pos && !plus ? `Maça ${opts.pos.toLowerCase()} olarak katıldın!` : plus ? `Sen ve ${plus} arkadaşın maça katıldınız!` : 'Maça katıldın!'
     )
   }
@@ -306,6 +313,7 @@ function MainApp({ profile, setProfile, email }) {
 
   const addMatch = (m) => run(async () => {
     const id = await createMatch(m)
+    trackMatchCreated(m.sport) // Meta Pixel: maç açıldı (kayıt başarılı olduktan sonra)
     go('mac-' + id)
   }, 'Maçın yayında!')
 

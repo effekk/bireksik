@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Logo from './Logo.jsx'
 import { supabase, trError } from '../lib/supabase.js'
+import { trackRegistration } from '../lib/pixel.js'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -47,7 +48,9 @@ export default function Login({ mode = 'signup', onBack, onSwitch }) {
     setBusy(true); setErr('')
     const { error } = await supabase.auth.verifyOtp({ email: mail, token: code, type: 'email' })
     setBusy(false)
-    if (error) setErr(trError(error))
+    if (error) return setErr(trError(error))
+    // Üyelik başarıyla tamamlandı (sunucu kodu doğruladı) — yalnızca "Üye ol" akışında
+    if (signup) trackRegistration()
   }
 
   return (
