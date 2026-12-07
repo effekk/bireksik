@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import MatchCard from './MatchCard.jsx'
 import Reminder from './Reminder.jsx'
+import RaffleBanner from './RaffleBanner.jsx'
 import { isFull } from '../lib/match.js'
 import { ME, SPORTS, applyTheme } from '../data/mock.js'
 
@@ -20,6 +21,8 @@ export default function Feed({ matches, onToggle, pending = [], reminders = [], 
 
   return (
     <>
+      {!hideHero && <RaffleBanner />}
+
       {!hideHero && (
         <section className="hero">
           <div>

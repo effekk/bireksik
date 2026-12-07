@@ -4,6 +4,7 @@ import { trError } from '../lib/supabase.js'
 import { GuestContext } from '../lib/guest.js'
 import Logo from './Logo.jsx'
 import Feed from './Feed.jsx'
+import RaffleBanner from './RaffleBanner.jsx'
 import MatchDetail from './MatchDetail.jsx'
 import Legal from './Legal.jsx'
 import Login from './Login.jsx'
@@ -40,6 +41,8 @@ export function Landing({ matches, onAuth, prompt }) {
   const toList = () => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   return (
     <>
+      <RaffleBanner />
+
       <section className="w-hero">
         <div className="wrap">
           <span className="w-live">Şu an İzmir'de {matches.length} açık maç</span>
