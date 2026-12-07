@@ -11,7 +11,10 @@
 //
 // Getirilen kişilerin (plus) uygulamaya üye olması gerekmez; sorumluluk katılan hesaptadır.
 
-export const need = (m) => m.size - m.ready
+// Maçı açanın tarafındaki hazır kişi sayısı. Padel 2'ye 2 olduğu için bir taraf
+// en fazla 2 kişidir (açan + 1 partner); daha büyük girilse bile 2'ye sabitlenir.
+export const hostReady = (m) => (m.sport === 'padel' ? Math.min(m.ready || 1, 2) : (m.ready || 0))
+export const need = (m) => m.size - hostReady(m)
 export const filled = (m) => (m.joins || []).reduce((a, j) => a + 1 + (j.plus || 0), 0)
 export const left = (m) => Math.max(0, need(m) - filled(m))
 export const isFull = (m) => left(m) === 0
@@ -32,7 +35,7 @@ export function title(m) {
   if (m.sport === 'kosu') return isFull(m) ? 'Eşlikçi bulundu' : 'Eşlikçi aranıyor'
   if (isFull(m)) return 'Kadro tamam'
   if (m.mode === 'team') return m.sport === 'padel' ? 'Rakip ikili arıyoruz' : 'Rakip takım arıyoruz'
-  if (m.sport === 'padel' && m.ready === 1 && filled(m) === 0) return 'Partner ve rakip arıyorum'
+  if (m.sport === 'padel' && hostReady(m) === 1 && filled(m) === 0) return 'Partner ve rakip arıyorum'
   return `${left(m)} kişi eksik`
 }
 
@@ -56,6 +59,6 @@ export function listingSeats(m) {
 // Kortun tamamı: önce maçı açanın hazır grubu, sonra ilana katılanlar
 export function allSeats(m) {
   const seats = [{ u: m.host, guest: false }]
-  for (let i = 1; i < m.ready; i++) seats.push({ u: m.host, guest: true })
+  for (let i = 1; i < hostReady(m); i++) seats.push({ u: m.host, guest: true })
   return seats.concat(listingSeats(m))
 }

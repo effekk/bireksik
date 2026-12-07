@@ -19,7 +19,7 @@ function nextDays(n = 14) {
   return out
 }
 const DEFAULTS = {
-  padel: { size: 4, ready: 3, team: 2 },
+  padel: { size: 4, ready: 1, team: 2 },
   halisaha: { size: 14, ready: 10, team: 7 },
   tenis: { size: 2, ready: 1, team: 2 },
   voleybol: { size: 12, ready: 6, team: 6 },
@@ -33,7 +33,7 @@ export default function CreateMatch({ onCreate }) {
   const days = nextDays()
   const [f, setF] = useState({
     sport: 'padel', mode: 'players', day: isoDate(new Date()), time: '19:00',
-    place: '', level: 'Orta', size: 4, ready: 3, team: 2, minTrust: 0, note: '', wa: '', wanted: {},
+    place: '', level: 'Orta', size: 4, ready: 1, team: 2, minTrust: 0, note: '', wa: '', wanted: {},
   })
   const set = (k, v) => setF((s) => ({ ...s, [k]: v }))
   const num = (v) => Number(v) || 0
@@ -53,7 +53,7 @@ export default function CreateMatch({ onCreate }) {
   const isTeam = f.mode === 'team'
   const teamSize = f.sport === 'padel' ? 2 : num(f.team)
   const size = isTeam ? teamSize * 2 : f.sport === 'padel' ? 4 : num(f.size)
-  const ready = isTeam ? teamSize : num(f.ready)
+  const ready = isTeam ? teamSize : (f.sport === 'padel' ? Math.min(num(f.ready), 2) : num(f.ready))
   const seeking = size - ready
   const usesPos = f.sport === 'halisaha' && !isTeam
   const posTotal = usesPos ? Object.values(f.wanted).reduce((a, b) => a + b, 0) : 0
@@ -111,7 +111,7 @@ export default function CreateMatch({ onCreate }) {
             </label>
           )}
           <label>Sende kaç kişi hazır? (sen dahil)
-            <input type="number" min={1} max={size - 1} value={f.ready} onChange={(e) => set('ready', e.target.value)} />
+            <input type="number" min={1} max={f.sport === 'padel' ? 2 : size - 1} value={f.ready} onChange={(e) => set('ready', e.target.value)} />
           </label>
         </div>
       ))}

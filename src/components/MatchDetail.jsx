@@ -8,7 +8,7 @@ import MatchPhoto from './MatchPhoto.jsx'
 import { loadPeople } from '../lib/api.js'
 import { topKudos } from '../lib/kudos.js'
 import { instaUrl } from '../lib/util.js'
-import { allSeats, freeSlots, isFull, left, myJoin, need, needText, openPositions, title } from '../lib/match.js'
+import { allSeats, filled, freeSlots, hostReady, isFull, left, myJoin, need, needText, openPositions, title } from '../lib/match.js'
 import { POSITIONS } from '../data/mock.js'
 
 // Oyuncunun instagram'ı varsa küçük bir bağlantı
@@ -33,7 +33,7 @@ function PadelCourt({ match, onPick, canPick }) {
   const bot = []
   const hostArr = match.hostPos === 'Alt' ? bot : top
   hostArr.push({ u: match.host })
-  for (let i = 1; i < match.ready; i++) hostArr.push({ u: match.host, guest: true })
+  for (let i = 1; i < hostReady(match); i++) hostArr.push({ u: match.host, guest: true })
   for (const j of (match.joins || [])) {
     const party = [{ u: j.u }, ...Array.from({ length: j.plus || 0 }, () => ({ u: j.u, guest: true }))]
     const dest = j.pos === 'Alt' ? bot : j.pos === 'Üst' ? top : (top.length <= bot.length ? top : bot)
@@ -243,7 +243,7 @@ export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemo
           <dl className="facts">
             <div><dt>{kosu ? 'Rota' : 'Yer'}</dt><dd>{match.place}</dd></div>
             <div><dt>{kosu ? 'Tempo' : 'Seviye'}</dt><dd>{match.level}</dd></div>
-            {!kosu && <div><dt>Maç</dt><dd>{match.size} kişilik · {match.ready} kişi hazır</dd></div>}
+            {!kosu && <div><dt>Maç</dt><dd>{match.size} kişilik · {hostReady(match) + filled(match)} kişi hazır</dd></div>}
             <div><dt>Puan şartı</dt><dd>{match.minTrust ? `En az ${match.minTrust}` : 'Yok'}</dd></div>
             {Object.keys(openPos).length > 0 && (
               <div className="wide"><dt>Aranan pozisyon</dt><dd>{Object.entries(openPos).map(([p, n]) => (n > 1 ? `${n} ${p}` : p)).join(', ')}</dd></div>
@@ -297,7 +297,7 @@ export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemo
             <li className="hostrow">
               <Avatar user={host} />
               <span className="who">
-                {who(match.host, host.name)}{match.ready > 1 && <small> ve {match.ready - 1} arkadaşı</small>}
+                {who(match.host, host.name)}{hostReady(match) > 1 && <small> ve {hostReady(match) - 1} arkadaşı</small>}
                 <em>Maçı açan · hazır</em>
               </span>
               <Ig user={host} />
