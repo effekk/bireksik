@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-// Ana sayfanın en üstünde görünen çekiliş afişi. Tıklayınca çekiliş sayfasına gider.
+// Ana sayfanın en üstünde yatay çekiliş banner'ı. Tıklayınca çekiliş sayfasına gider.
 // Kapatılınca o oturum boyunca bir daha görünmez (sayfayı tekrar açınca yine çıkar).
 const HIDE_KEY = 'be_raffle_banner_hidden'
 
@@ -18,14 +18,18 @@ export default function RaffleBanner() {
   }
 
   return (
-    <div className="raffle-hero">
-      <a href="#cekilis" className="raffle-hero-link" aria-label="Aralık Raket Çekilişi — detayları gör">
-        <picture>
-          <source srcSet="/cekilis-banner.webp" type="image/webp" />
-          <img src="/cekilis-banner.jpg" alt="Aralık Raket Çekilişi — oyna, padel raketini kap" loading="eager" />
-        </picture>
-      </a>
-      <button type="button" className="raffle-hero-close" onClick={close} aria-label="Kapat">×</button>
-    </div>
+    <a href="#cekilis" className="rbn" aria-label="Aralık Raket Çekilişi — detayları gör">
+      <div className="rbn-text">
+        <span className="rbn-badge">7–31 Aralık</span>
+        <h2 className="rbn-title">Oyna, hak kazan,<br />raketi kap.</h2>
+        <p className="rbn-sub">Aralık'ta oynadığın her maç çekiliş hakkına dönüşüyor. 2 Ocak'ta bir kişiye padel raketi.</p>
+        <span className="rbn-cta">Detayları gör →</span>
+      </div>
+      <picture className="rbn-art">
+        <source srcSet="/cekilis-raket.webp" type="image/webp" />
+        <img src="/cekilis-raket.png" alt="Padel raketi ve top" loading="eager" />
+      </picture>
+      <button type="button" className="rbn-close" onClick={close} aria-label="Kapat">×</button>
+    </a>
   )
 }

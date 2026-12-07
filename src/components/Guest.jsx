@@ -41,7 +41,7 @@ export function Landing({ matches, onAuth, prompt }) {
   const toList = () => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   return (
     <>
-      <RaffleBanner />
+      <div className="wrap"><RaffleBanner /></div>
 
       <section className="w-hero">
         <div className="wrap">
