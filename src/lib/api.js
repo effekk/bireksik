@@ -556,6 +556,15 @@ export async function adminSearchUsers(q) {
   if (error) throw error
   return (data || []).map((r) => ({ id: r.id, name: r.name, instagram: r.instagram, photo: r.photo_url || undefined }))
 }
+export const setPhotoConsent = (matchId, consent) => rpc('set_photo_consent', { p_match: matchId, p_consent: !!consent })
+export async function adminIgPhotos() {
+  const { data, error } = await supabase.rpc('admin_ig_photos')
+  if (error) throw error
+  return (data || []).map((r) => ({
+    matchId: r.match_id, url: matchPhotoUrl(r.path), place: r.place, sport: r.sport,
+    startsAt: r.starts_at ? new Date(r.starts_at) : null, uploaderName: r.uploader_name,
+  }))
+}
 export const adminEditMatch = (matchId, f) => rpc('admin_edit_match', {
   p_match: matchId, p_place: f.place ?? null, p_level: f.level ?? null,
   p_size: f.size ?? null, p_starts: f.starts ?? null, p_note: f.note ?? null,

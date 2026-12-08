@@ -860,7 +860,8 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 .gal-link{display:block;text-align:center;background:var(--surface);border:1px solid var(--line,#e3ebe4);border-radius:12px;padding:12px;margin:4px 0 14px;font-weight:600;color:var(--ink)}
 .gallery-page .meta{margin-bottom:16px}
 .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
-.gal-card{display:block;border:1px solid var(--line,#e3ebe4);border-radius:14px;overflow:hidden;background:var(--card,#fff);transition:transform .15s ease}
+.gal-card{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);color:var(--ink);transition:transform .15s ease}
+.gal-meta b{color:var(--ink)}
 .gal-card:hover{transform:translateY(-3px)}
 .gal-img{aspect-ratio:4/3;background:var(--surface)}
 .gal-img img{width:100%;height:100%;object-fit:cover;display:block}

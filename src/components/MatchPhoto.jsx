@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ME, USERS } from '../data/mock.js'
-import { loadMatchPhoto, uploadMatchPhoto, approveMatch } from '../lib/api.js'
+import { loadMatchPhoto, uploadMatchPhoto, approveMatch, setPhotoConsent } from '../lib/api.js'
 import { trError } from '../lib/supabase.js'
 import { useGuest } from '../lib/guest.js'
 
@@ -21,7 +21,11 @@ export default function MatchPhoto({ match }) {
   const isParticipant = !guest && (match.host === ME.id || (match.joins || []).some((j) => j.u === ME.id))
 
   async function refresh() {
-    try { setPhoto(await loadMatchPhoto(match.id)) } catch (_) {} finally { setLoading(false) }
+    try {
+      const p = await loadMatchPhoto(match.id)
+      setPhoto(p)
+      if (p?.mine) setConsent(!!p.igConsent) // kayıtlı izni kutuya yansıt
+    } catch (_) {} finally { setLoading(false) }
   }
   useEffect(() => { refresh() }, [match.id])
 
@@ -54,7 +58,14 @@ export default function MatchPhoto({ match }) {
             <div className="mp-approve">
               <p className="meta small">{photo.approvals} onay · Maçın çekilişe sayılması için yükleyen hariç en az 2 onay gerekiyor.</p>
               {photo.mine ? (
-                <p className="meta small">Fotoğrafı sen yükledin; onayı diğer oyuncular verir.</p>
+                <>
+                  <p className="meta small">Fotoğrafı sen yükledin; onayı diğer oyuncular verir.</p>
+                  <label className="mp-consent">
+                    <input type="checkbox" checked={consent}
+                      onChange={async (e) => { const v = e.target.checked; setConsent(v); try { await setPhotoConsent(match.id, v); await refresh() } catch (ex) { setErr(trError(ex)) } }} />
+                    <span>Bu fotoğraf BirEksik’in Instagram’ında paylaşılabilir.</span>
+                  </label>
+                </>
               ) : photo.approvedByMe ? (
                 <p className="reported">Bu maçın oynandığını onayladın ✓</p>
               ) : (
@@ -76,10 +87,12 @@ export default function MatchPhoto({ match }) {
 
       {canUpload && (
         <div className="mp-upload">
-          <label className="mp-consent">
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-            <span>Bu fotoğraf BirEksik’in Instagram’ında paylaşılabilir. (isteğe bağlı)</span>
-          </label>
+          {!photo && (
+            <label className="mp-consent">
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+              <span>Bu fotoğraf BirEksik’in Instagram’ında paylaşılabilir. (isteğe bağlı)</span>
+            </label>
+          )}
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPick} />
           <button type="button" className="btn primary" disabled={busy} onClick={() => fileRef.current?.click()}>
             {busy ? 'Yükleniyor…' : photo ? 'Fotoğrafı değiştir' : 'Maç fotoğrafı ekle'}

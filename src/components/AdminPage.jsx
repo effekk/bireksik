@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ME } from '../data/mock.js'
-import { adminBroadcast, adminReports } from '../lib/api.js'
+import { adminBroadcast, adminReports, adminIgPhotos } from '../lib/api.js'
 import { trError } from '../lib/supabase.js'
 
 // Genel admin paneli (sadece is_dev): duyuru gönder + şikayet kutusu.
@@ -13,8 +13,38 @@ export default function AdminPage() {
       <h1>⚙️ Admin paneli</h1>
       <p className="meta"><a className="link" href="#admin-cekilis">🎾 Çekiliş yönetimi →</a></p>
       <Broadcast />
+      <IgPhotos />
       <Reports />
     </div>
+  )
+}
+
+function IgPhotos() {
+  const [items, setItems] = useState(null)
+  const [err, setErr] = useState('')
+  useEffect(() => { adminIgPhotos().then(setItems, (e) => setErr(trError(e))) }, [])
+  const fmt = (d) => d ? d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : ''
+  return (
+    <section className="panel">
+      <h2>📸 Instagram’da paylaşılabilir fotoğraflar</h2>
+      <p className="meta small">Sahiplerinin “Instagram’da paylaşılabilir” dediği fotoğraflar. Fotoğrafa dokununca maç sayfası açılır; indirmek için fotoğrafa uzun bas / sağ tık → kaydet.</p>
+      {err && <p className="err">{err}</p>}
+      {items && items.length === 0 && <p className="meta">Henüz izinli fotoğraf yok.</p>}
+      {!items && !err && <p className="meta">Yükleniyor…</p>}
+      {items && items.length > 0 && (
+        <div className="gal-grid">
+          {items.map((it) => (
+            <a key={it.matchId} className="gal-card" href={'#mac-' + it.matchId}>
+              <div className="gal-img"><img src={it.url} alt="Maç fotoğrafı" loading="lazy" decoding="async" /></div>
+              <div className="gal-meta">
+                <b>{it.place}</b>
+                <small>{fmt(it.startsAt)}{it.uploaderName ? ` · ${it.uploaderName}` : ''}</small>
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
+    </section>
   )
 }
 
