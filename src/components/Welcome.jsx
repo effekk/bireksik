@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Logo from './Logo.jsx'
 import { GENDERS, POSITIONS, SPORTS } from '../data/mock.js'
 import { cleanInstagram, SKILL_LEVELS } from '../lib/util.js'
+import { uploadPhoto } from '../lib/api.js'
 
 const LEVEL_INIT = Object.fromEntries(SPORTS.map((s) => [s.key, 'Orta']))
+const MAX_MB = 5
 
 // İlk giriş karşılama + kurulum ekranı.
 // İsim ve oynanan sporlar burada bir kerede ayarlanır.
@@ -16,10 +18,31 @@ export default function Welcome({ onDone }) {
   const [positions, setPositions] = useState([])
   const [phone, setPhone] = useState('')
   const [instagram, setInstagram] = useState('')
+  const [photoFile, setPhotoFile] = useState(null)
+  const [preview, setPreview] = useState('')
+  const [photoErr, setPhotoErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  const photoInput = useRef(null)
 
   const first = name.trim().split(' ')[0]
+
+  const pickPhoto = (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) return setPhotoErr('Lütfen bir fotoğraf seç.')
+    if (file.size > MAX_MB * 1024 * 1024) return setPhotoErr(`Fotoğraf ${MAX_MB} MB'tan küçük olmalı.`)
+    setPhotoErr('')
+    if (preview) URL.revokeObjectURL(preview)
+    setPhotoFile(file)
+    setPreview(URL.createObjectURL(file))
+  }
+  const clearPhoto = () => {
+    if (preview) URL.revokeObjectURL(preview)
+    setPhotoFile(null)
+    setPreview('')
+  }
   const toggleSport = (k) => setSports((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]))
   const togglePos = (p) => setPositions((s) => (s.includes(p) ? s.filter((x) => x !== p) : [...s, p]))
   const valid = name.trim().length >= 2 && sports.length >= 1
@@ -28,6 +51,10 @@ export default function Welcome({ onDone }) {
     if (!valid || busy) return
     setBusy(true); setErr('')
     try {
+      // Profil fotoğrafı (isteğe bağlı) — kayıt tamamlanmadan yükle; hata olursa engelleme
+      if (photoFile) {
+        try { await uploadPhoto(photoFile) } catch { /* fotoğraf opsiyonel, atla */ }
+      }
       await onDone({
         name: name.trim(),
         age: age ? Number(age) : null,
@@ -50,6 +77,24 @@ export default function Welcome({ onDone }) {
         <div className="wel-top"><Logo size={34} /></div>
         <h1 className="wel-hi">{first ? `Hoş geldin, ${first}! 👋` : 'BirEksik’e hoş geldin! 👋'}</h1>
         <p className="meta">Seni biraz tanıyalım ki maçlarda doğru kişilerle eşleşelim. Hepsini sonra profilinden değiştirebilirsin.</p>
+
+        <div className="photo-pick wel-photo">
+          <button type="button" className="photo-btn" onClick={() => photoInput.current?.click()} aria-label="Profil fotoğrafı ekle">
+            {preview
+              ? <span className="avatar has-photo xl"><img src={preview} alt="" width="80" height="80" /></span>
+              : <span className="avatar xl">{first ? first[0].toUpperCase() : '🙂'}</span>}
+            <span className="cam" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+            </span>
+          </button>
+          <input ref={photoInput} type="file" accept="image/*" hidden onChange={pickPhoto} />
+          <div className="photo-actions">
+            <button type="button" className="link" onClick={() => photoInput.current?.click()}>{preview ? 'Fotoğrafı değiştir' : 'Profil fotoğrafı ekle'}</button>
+            {preview && <button type="button" className="link muted" onClick={clearPhoto}>Kaldır</button>}
+          </div>
+          <p className="meta small">İsteğe bağlı — sonra profilinden de ekleyebilirsin.</p>
+          {photoErr && <p className="err">{photoErr}</p>}
+        </div>
 
         <label className="wel-field">Adın <small>(diğer oyuncular bu ismi görecek)</small>
           <input value={name} maxLength={40} autoFocus onChange={(e) => setName(e.target.value)} placeholder="Örn: Efe K." />

@@ -1005,3 +1005,6 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 /* ---------- Maç fotoğrafı onay bloğu ---------- */
 .mp-approve { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 .mp-approve .btn { align-self: flex-start; }
+
+/* ---------- Onboarding profil fotoğrafı seçici ---------- */
+.wel-photo { margin: 8px 0 20px; gap: 6px; }
