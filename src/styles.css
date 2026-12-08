@@ -1000,3 +1000,7 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 .past-hint { font-size: 12.5px; font-weight: 500; color: var(--muted); }
 .card.past { opacity: .9; }
 .card.past .card-time .time { font-size: 14px; font-weight: 700; }
+
+/* ---------- Maç fotoğrafı onay bloğu ---------- */
+.mp-approve { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.mp-approve .btn { align-self: flex-start; }

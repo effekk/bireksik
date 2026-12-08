@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ME, USERS } from '../data/mock.js'
-import { loadMatchPhoto, uploadMatchPhoto } from '../lib/api.js'
+import { loadMatchPhoto, uploadMatchPhoto, approveMatch } from '../lib/api.js'
 import { trError } from '../lib/supabase.js'
 import { useGuest } from '../lib/guest.js'
 
@@ -10,6 +10,7 @@ export default function MatchPhoto({ match }) {
   const [photo, setPhoto] = useState(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
+  const [approving, setApproving] = useState(false)
   const [err, setErr] = useState('')
   const [consent, setConsent] = useState(false)
   const fileRef = useRef(null)
@@ -49,6 +50,21 @@ export default function MatchPhoto({ match }) {
           <figcaption>
             {photo.uploader === ME.id ? 'Sen yükledin' : `${USERS[photo.uploader]?.name || 'Bir oyuncu'} yükledi`}
           </figcaption>
+          {isParticipant && (
+            <div className="mp-approve">
+              <p className="meta small">{photo.approvals} onay · Maçın çekilişe sayılması için yükleyen hariç en az 2 onay gerekiyor.</p>
+              {photo.mine ? (
+                <p className="meta small">Fotoğrafı sen yükledin; onayı diğer oyuncular verir.</p>
+              ) : photo.approvedByMe ? (
+                <p className="reported">Bu maçın oynandığını onayladın ✓</p>
+              ) : (
+                <button type="button" className="btn primary" disabled={approving}
+                  onClick={async () => { setApproving(true); setErr(''); try { await approveMatch(match.id); await refresh() } catch (ex) { setErr(trError(ex)) } finally { setApproving(false) } }}>
+                  {approving ? 'Gönderiliyor…' : 'Bu maç oynandı, onaylıyorum'}
+                </button>
+              )}
+            </div>
+          )}
         </figure>
       ) : (
         <p className="meta small">
