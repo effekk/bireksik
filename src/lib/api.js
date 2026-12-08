@@ -145,7 +145,14 @@ export async function loadAll() {
     })
     .filter((p) => p.players.length > 1)
 
-  return { upcoming, past, pastMatches }
+  // "Bu maç oynandı mı?" bandı: bana onay bekleyen maçlar
+  const { data: pa } = await supabase.rpc('my_pending_approvals')
+  const pendingApprovals = (pa || []).map((r) => ({
+    id: r.match_id,
+    title: `${SPORT_LABEL[r.sport] || r.sport} · ${r.place}`,
+  }))
+
+  return { upcoming, past, pastMatches, pendingApprovals }
 }
 
 // Misafir (üye olmayan) için: açık maçlar, isim/profil olmadan.

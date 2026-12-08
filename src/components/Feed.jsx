@@ -7,7 +7,7 @@ import { ME, SPORTS, applyTheme } from '../data/mock.js'
 
 const FILTERS = [{ key: 'all', label: 'Tümü' }, ...SPORTS]
 
-export default function Feed({ matches, pastMatches = [], onToggle, pending = [], reminders = [], onConfirm, onShare, mySports = ['padel', 'halisaha'], hideHero = false }) {
+export default function Feed({ matches, pastMatches = [], pendingApprovals = [], onToggle, pending = [], reminders = [], onConfirm, onShare, mySports = ['padel', 'halisaha'], hideHero = false }) {
   // Tek spor oynayan biri listeyi direkt o sporla görür (istersen filtreden değiştirebilir)
   const [filter, setFilter] = useState(mySports.length === 1 ? mySports[0] : 'all')
   // Seçili spora göre site temasını yumuşakça kaydır
@@ -41,6 +41,14 @@ export default function Feed({ matches, pastMatches = [], onToggle, pending = []
 
       {reminders.map((m) => (
         <Reminder key={m.id} match={m} onConfirm={onConfirm} onCancel={onToggle} />
+      ))}
+
+      {pendingApprovals.map((p) => (
+        <a key={'ap-' + p.id} href={'#mac-' + p.id} className="kbanner">
+          <span className="kbanner-icon" aria-hidden="true">📸</span>
+          <span><b>{p.title}</b> maçına fotoğraf eklendi. Bu maç oynandı mı? Çekiliş hakkın için onayla.</span>
+          <span className="kbanner-go">Onayla →</span>
+        </a>
       ))}
 
       {pending.map((p) => (

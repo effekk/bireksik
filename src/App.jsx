@@ -131,6 +131,7 @@ function MainApp({ profile, setProfile, email }) {
   const [matches, setMatches] = useState([])
   const [past, setPast] = useState([])
   const [pastMatches, setPastMatches] = useState([])
+  const [pendingApprovals, setPendingApprovals] = useState([])
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
   const [photos, setPhotos] = useState({})
@@ -216,10 +217,11 @@ function MainApp({ profile, setProfile, email }) {
   // Veritabanından maçları yükle (açılışta, her işlemden sonra ve 30 saniyede bir)
   const reload = useCallback(async () => {
     try {
-      const { upcoming, past, pastMatches } = await loadAll()
+      const { upcoming, past, pastMatches, pendingApprovals } = await loadAll()
       setMatches(upcoming)
       setPast(past)
       setPastMatches(pastMatches)
+      setPendingApprovals(pendingApprovals)
       loadNotifications().then(setNotifications).catch(() => {})
       loadOffers().then(setOffers).catch(() => {})
     } catch (e) {
@@ -344,12 +346,12 @@ function MainApp({ profile, setProfile, email }) {
   if (!loaded) body = <div className="boot">Maçlar yükleniyor…</div>
   else if (route.page === 'detail') {
     const m = matches.find((x) => x.id === route.id) || pastMatches.find((x) => x.id === route.id)
-    body = m ? <MatchDetail key={m.id} match={m} onToggle={toggleJoin} onShare={setShareId} onCancel={cancelMatch} onRemove={removePlayer} onInvite={sendInvite} onSwitchSide={switchSide} onSetHostSide={hostSwitchSide} myPositions={myPositions} /> : <Feed matches={matches} pastMatches={pastMatches} onToggle={toggleJoin} pending={pending} reminders={reminders} onConfirm={confirmComing} onShare={setShareId} mySports={prefs.sports} />
+    body = m ? <MatchDetail key={m.id} match={m} onToggle={toggleJoin} onShare={setShareId} onCancel={cancelMatch} onRemove={removePlayer} onInvite={sendInvite} onSwitchSide={switchSide} onSetHostSide={hostSwitchSide} myPositions={myPositions} /> : <Feed matches={matches} pastMatches={pastMatches} pendingApprovals={pendingApprovals} onToggle={toggleJoin} pending={pending} reminders={reminders} onConfirm={confirmComing} onShare={setShareId} mySports={prefs.sports} />
   } else if (route.page === 'kudos') {
     const pm = past.find((x) => x.id === route.id)
     body = pm
       ? <Kudos key={pm.id} match={pm} done={!!kudosDone[pm.id] || pm.given} reports={reports[pm.id] || []} onSubmit={submitKudos} onReport={report} />
-      : <Feed matches={matches} pastMatches={pastMatches} onToggle={toggleJoin} pending={pending} reminders={reminders} onConfirm={confirmComing} onShare={setShareId} mySports={prefs.sports} />
+      : <Feed matches={matches} pastMatches={pastMatches} pendingApprovals={pendingApprovals} onToggle={toggleJoin} pending={pending} reminders={reminders} onConfirm={confirmComing} onShare={setShareId} mySports={prefs.sports} />
   } else if (route.page === 'olustur') body = <CreateMatch onCreate={addMatch} />
   else if (route.page === 'profil') body = <Profile prefs={prefs} onPrefs={setPrefs} onSaveInfo={saveInfo} alerts={{ padel: !!profile.alert_padel, halisaha: !!profile.alert_halisaha, tenis: !!profile.alert_tenis, voleybol: !!profile.alert_voleybol, basket: !!profile.alert_basket, kosu: !!profile.alert_kosu }} onAlert={setAlert} email={email} onLogout={logout} />
   else if (route.page === 'kisiler') body = <People onOpen={(id) => go('kisi-' + id)} />
@@ -359,7 +361,7 @@ function MainApp({ profile, setProfile, email }) {
   else if (route.page === 'cekilis') body = <RafflePage />
   else if (route.page === 'admin-cekilis') body = <AdminRaffle />
   else if (['gizlilik', 'kvkk', 'kosullar'].includes(route.page)) body = <Legal page={route.page} />
-  else body = <Feed matches={matches} pastMatches={pastMatches} onToggle={toggleJoin} pending={pending} reminders={reminders} onConfirm={confirmComing} onShare={setShareId} mySports={prefs.sports} />
+  else body = <Feed matches={matches} pastMatches={pastMatches} pendingApprovals={pendingApprovals} onToggle={toggleJoin} pending={pending} reminders={reminders} onConfirm={confirmComing} onShare={setShareId} mySports={prefs.sports} />
 
   return (
     <PhotoContext.Provider value={{ photos, setPhoto }}>
