@@ -1008,3 +1008,18 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 
 /* ---------- Onboarding profil fotoğrafı seçici ---------- */
 .wel-photo { margin: 8px 0 20px; gap: 6px; }
+
+/* ---------- Admin maç paneli ---------- */
+.admin-panel { margin-top: 16px; border: 1px dashed var(--line); }
+.admin-panel h3 { font-size: 14px; margin: 14px 0 8px; }
+.ap-block { margin-top: 6px; }
+.ap-block input, .ap-block select { font: inherit; }
+.ap-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ap-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.ap-list li em { color: var(--muted); font-style: normal; font-size: 12.5px; }
+.ap-add { display: inline-flex; align-items: center; gap: 8px; }
+.link.danger { color: #c0392b; background: none; border: none; cursor: pointer; font: inherit; }
+.btn.danger { background: #c0392b; color: #fff; border: none; }
+.btn.danger:hover { background: #a93226; }
+.ap-confirm { display: flex; flex-direction: column; gap: 10px; }
+.ap-confirm-btns { display: flex; gap: 8px; }

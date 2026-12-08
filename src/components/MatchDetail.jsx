@@ -5,7 +5,7 @@ import { SPORT, ShareIcon } from './MatchCard.jsx'
 import Avatar, { usePhotos } from './Avatar.jsx'
 import { useGuest } from '../lib/guest.js'
 import MatchPhoto from './MatchPhoto.jsx'
-import { loadPeople } from '../lib/api.js'
+import { loadPeople, adminSearchUsers } from '../lib/api.js'
 import { topKudos } from '../lib/kudos.js'
 import { instaUrl } from '../lib/util.js'
 import { allSeats, filled, freeSlots, hostReady, isFull, left, myJoin, need, needText, openPositions, title } from '../lib/match.js'
@@ -183,7 +183,7 @@ function defaultPos(match, preferred) {
   return Object.keys(open)[0] || 'Fark etmez'
 }
 
-export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemove = () => {}, onInvite = () => {}, onSwitchSide = () => {}, onSetHostSide = () => {}, myPositions = [] }) {
+export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemove = () => {}, onInvite = () => {}, onSwitchSide = () => {}, onSetHostSide = () => {}, myPositions = [], onAdminCancel = () => {}, onAdminRemove = () => {}, onAdminAdd = () => {} }) {
   const guest = useGuest()
   const [showInvite, setShowInvite] = useState(false)
   // Katılımcı adı: misafirde bulanık, kendinde düz, başkalarında profiline link
@@ -364,6 +364,77 @@ export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemo
       </div>
 
       {!guest && <MatchPhoto match={match} />}
+
+      {!guest && ME.dev && (
+        <AdminPanel match={match} onCancel={onAdminCancel} onRemove={onAdminRemove} onAdd={onAdminAdd} />
+      )}
     </div>
+  )
+}
+
+function AdminPanel({ match, onCancel, onRemove, onAdd }) {
+  const [q, setQ] = useState('')
+  const [results, setResults] = useState([])
+  const [plus, setPlus] = useState(0)
+  const [ask, setAsk] = useState(false)
+  const players = [{ id: match.host, host: true }, ...(match.joins || []).map((j) => ({ id: j.u, plus: j.plus }))]
+
+  const search = async (val) => {
+    setQ(val)
+    if (val.trim().length < 2) { setResults([]); return }
+    try { setResults(await adminSearchUsers(val.trim())) } catch { setResults([]) }
+  }
+
+  return (
+    <section className="panel admin-panel">
+      <h2>⚙️ Admin araçları</h2>
+      <p className="meta small">Sadece sende görünür. Bu maç üzerinde tam yetki.</p>
+
+      <div className="ap-block">
+        <h3>Oyuncular</h3>
+        <ul className="ap-list">
+          {players.map((p) => (
+            <li key={p.id}>
+              <span>{USERS[p.id]?.name || 'Oyuncu'}{p.host && <em> · açan</em>}{p.plus ? <em> · +{p.plus}</em> : ''}</span>
+              {!p.host && <button type="button" className="link danger" onClick={() => onRemove(match.id, p.id)}>çıkar</button>}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="ap-block">
+        <h3>Oyuncu ekle</h3>
+        <input value={q} onChange={(e) => search(e.target.value)} placeholder="İsim veya instagram ara (en az 2 harf)" />
+        {results.length > 0 && (
+          <ul className="ap-list">
+            {results.map((u) => (
+              <li key={u.id}>
+                <span>{u.name}{u.instagram ? ` · @${u.instagram}` : ''}</span>
+                <span className="ap-add">
+                  <select value={plus} onChange={(e) => setPlus(Number(e.target.value))} aria-label="Yanındaki kişi">
+                    {[0, 1, 2, 3].map((n) => <option key={n} value={n}>+{n}</option>)}
+                  </select>
+                  <button type="button" className="link" onClick={() => { onAdd(match.id, u.id, plus); setQ(''); setResults([]); setPlus(0) }}>ekle</button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="ap-block">
+        {ask ? (
+          <div className="ap-confirm">
+            <span>Bu maç silinsin mi? Katılanlara iptal bildirimi gider.</span>
+            <div className="ap-confirm-btns">
+              <button type="button" className="btn ghost" onClick={() => setAsk(false)}>Vazgeç</button>
+              <button type="button" className="btn danger" onClick={() => { onCancel(match.id); setAsk(false) }}>Evet, sil</button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" className="btn danger" onClick={() => setAsk(true)}>Maçı sil</button>
+        )}
+      </div>
+    </section>
   )
 }

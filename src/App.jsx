@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ME, USERS } from './data/mock.js'
-import { cancelOffer, createMatch, inviteToMatch, loadAll, loadNotifications, loadOffers, makeOffer, markNotificationsRead, removeParticipant, removePhoto, respondOffer, rpc, sendKudos, sendReport, setMatchSide, setHostSide, uploadPhoto } from './lib/api.js'
+import { adminAddPlayer, adminCancelMatch, adminRemovePlayer, cancelOffer, createMatch, inviteToMatch, loadAll, loadNotifications, loadOffers, makeOffer, markNotificationsRead, removeParticipant, removePhoto, respondOffer, rpc, sendKudos, sendReport, setMatchSide, setHostSide, uploadPhoto } from './lib/api.js'
 import ShareSheet from './components/ShareSheet.jsx'
 import { isFull, left, myJoin } from './lib/match.js'
 import { KUDOS_WINDOW_HOURS } from './lib/kudos.js'
@@ -295,6 +295,11 @@ function MainApp({ profile, setProfile, email }) {
   // İlan sahibi bir katılımcıyı maçtan çıkarır
   const removePlayer = (matchId, userId) => run(() => removeParticipant(matchId, userId), 'Oyuncu maçtan çıkarıldı; bilgilendirildi.')
 
+  // Admin (is_dev) maç araçları
+  const adminCancel = (id) => run(async () => { await adminCancelMatch(id); go('maclar') }, 'Maç silindi (admin).')
+  const adminRemove = (matchId, userId) => run(() => adminRemovePlayer(matchId, userId), 'Oyuncu çıkarıldı (admin).')
+  const adminAdd = (matchId, userId, plus) => run(() => adminAddPlayer(matchId, userId, plus), 'Oyuncu eklendi (admin).')
+
   // Padel: taraf değiştir
   const switchSide = (matchId, side) => run(() => setMatchSide(matchId, side), 'Tarafın güncellendi.')
   const hostSwitchSide = (matchId, side) => run(() => setHostSide(matchId, side), 'Tarafın güncellendi.')
@@ -346,7 +351,7 @@ function MainApp({ profile, setProfile, email }) {
   if (!loaded) body = <div className="boot">Maçlar yükleniyor…</div>
   else if (route.page === 'detail') {
     const m = matches.find((x) => x.id === route.id) || pastMatches.find((x) => x.id === route.id)
-    body = m ? <MatchDetail key={m.id} match={m} onToggle={toggleJoin} onShare={setShareId} onCancel={cancelMatch} onRemove={removePlayer} onInvite={sendInvite} onSwitchSide={switchSide} onSetHostSide={hostSwitchSide} myPositions={myPositions} /> : <Feed matches={matches} pastMatches={pastMatches} pendingApprovals={pendingApprovals} onToggle={toggleJoin} pending={pending} reminders={reminders} onConfirm={confirmComing} onShare={setShareId} mySports={prefs.sports} />
+    body = m ? <MatchDetail key={m.id} match={m} onToggle={toggleJoin} onShare={setShareId} onCancel={cancelMatch} onRemove={removePlayer} onInvite={sendInvite} onSwitchSide={switchSide} onSetHostSide={hostSwitchSide} myPositions={myPositions} onAdminCancel={adminCancel} onAdminRemove={adminRemove} onAdminAdd={adminAdd} /> : <Feed matches={matches} pastMatches={pastMatches} pendingApprovals={pendingApprovals} onToggle={toggleJoin} pending={pending} reminders={reminders} onConfirm={confirmComing} onShare={setShareId} mySports={prefs.sports} />
   } else if (route.page === 'kudos') {
     const pm = past.find((x) => x.id === route.id)
     body = pm

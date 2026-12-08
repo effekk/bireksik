@@ -547,6 +547,14 @@ export async function adminRunRaffle() {
   return data || []
 }
 export const adminFlagMatch = (matchId, flag) => rpc('admin_flag_match', { p_match: matchId, p_flag: flag })
+export const adminCancelMatch = (matchId) => rpc('admin_cancel_match', { p_match: matchId })
+export const adminRemovePlayer = (matchId, userId) => rpc('admin_remove_player', { p_match: matchId, p_user: userId })
+export const adminAddPlayer = (matchId, userId, plus = 0) => rpc('admin_add_player', { p_match: matchId, p_user: userId, p_plus: plus })
+export async function adminSearchUsers(q) {
+  const { data, error } = await supabase.rpc('admin_search_users', { q })
+  if (error) throw error
+  return (data || []).map((r) => ({ id: r.id, name: r.name, instagram: r.instagram, photo: r.photo_url || undefined }))
+}
 export const adminDisqualify = (userId, flag) => rpc('admin_disqualify', { p_user: userId, p_flag: flag })
 
 // "Bu haftanın maçları" galerisi — son 7 günde oynanmış + fotoğraflı maçlar
