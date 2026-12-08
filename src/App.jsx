@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ME, USERS } from './data/mock.js'
-import { adminAddPlayer, adminCancelMatch, adminRemovePlayer, cancelOffer, createMatch, inviteToMatch, loadAll, loadNotifications, loadOffers, makeOffer, markNotificationsRead, removeParticipant, removePhoto, respondOffer, rpc, sendKudos, sendReport, setMatchSide, setHostSide, uploadPhoto } from './lib/api.js'
+import { adminAddPlayer, adminCancelMatch, adminEditMatch, adminPinMatch, adminRemovePlayer, cancelOffer, createMatch, inviteToMatch, loadAll, loadNotifications, loadOffers, makeOffer, markNotificationsRead, removeParticipant, removePhoto, respondOffer, rpc, sendKudos, sendReport, setMatchSide, setHostSide, uploadPhoto } from './lib/api.js'
 import ShareSheet from './components/ShareSheet.jsx'
 import { isFull, left, myJoin } from './lib/match.js'
 import { KUDOS_WINDOW_HOURS } from './lib/kudos.js'
@@ -20,6 +20,7 @@ import Legal from './components/Legal.jsx'
 import Feedback from './components/Feedback.jsx'
 import GuestGate from './components/Guest.jsx'
 import Welcome from './components/Welcome.jsx'
+import AdminPage from './components/AdminPage.jsx'
 import { PhotoContext } from './components/Avatar.jsx'
 import { supabase, trError } from './lib/supabase.js'
 import { trackMatchCreated, trackMatchJoined, getSource } from './lib/pixel.js'
@@ -30,7 +31,7 @@ function readRoute() {
   if (h.startsWith('mac-')) return { page: 'detail', id: h.slice(4) }
   if (h.startsWith('takdir-')) return { page: 'kudos', id: h.slice(7) }
   if (h.startsWith('kisi-')) return { page: 'person', id: h.slice(5) }
-  if (['olustur', 'profil', 'kisiler', 'teklifler', 'gizlilik', 'kvkk', 'kosullar', 'anilar', 'cekilis', 'admin-cekilis'].includes(h)) return { page: h }
+  if (['olustur', 'profil', 'kisiler', 'teklifler', 'gizlilik', 'kvkk', 'kosullar', 'anilar', 'cekilis', 'admin-cekilis', 'admin'].includes(h)) return { page: h }
   return { page: 'maclar' }
 }
 
@@ -299,6 +300,8 @@ function MainApp({ profile, setProfile, email }) {
   const adminCancel = (id) => run(async () => { await adminCancelMatch(id); go('maclar') }, 'Maç silindi (admin).')
   const adminRemove = (matchId, userId) => run(() => adminRemovePlayer(matchId, userId), 'Oyuncu çıkarıldı (admin).')
   const adminAdd = (matchId, userId, plus) => run(() => adminAddPlayer(matchId, userId, plus), 'Oyuncu eklendi (admin).')
+  const adminEdit = (matchId, f) => run(() => adminEditMatch(matchId, f), 'Maç güncellendi (admin).')
+  const adminPin = (matchId, flag) => run(() => adminPinMatch(matchId, flag), flag ? 'Maç öne çıkarıldı.' : 'Sabitleme kaldırıldı.')
 
   // Padel: taraf değiştir
   const switchSide = (matchId, side) => run(() => setMatchSide(matchId, side), 'Tarafın güncellendi.')
@@ -351,7 +354,7 @@ function MainApp({ profile, setProfile, email }) {
   if (!loaded) body = <div className="boot">Maçlar yükleniyor…</div>
   else if (route.page === 'detail') {
     const m = matches.find((x) => x.id === route.id) || pastMatches.find((x) => x.id === route.id)
-    body = m ? <MatchDetail key={m.id} match={m} onToggle={toggleJoin} onShare={setShareId} onCancel={cancelMatch} onRemove={removePlayer} onInvite={sendInvite} onSwitchSide={switchSide} onSetHostSide={hostSwitchSide} myPositions={myPositions} onAdminCancel={adminCancel} onAdminRemove={adminRemove} onAdminAdd={adminAdd} /> : <Feed matches={matches} pastMatches={pastMatches} pendingApprovals={pendingApprovals} onToggle={toggleJoin} pending={pending} reminders={reminders} onConfirm={confirmComing} onShare={setShareId} mySports={prefs.sports} />
+    body = m ? <MatchDetail key={m.id} match={m} onToggle={toggleJoin} onShare={setShareId} onCancel={cancelMatch} onRemove={removePlayer} onInvite={sendInvite} onSwitchSide={switchSide} onSetHostSide={hostSwitchSide} myPositions={myPositions} onAdminCancel={adminCancel} onAdminRemove={adminRemove} onAdminAdd={adminAdd} onAdminEdit={adminEdit} onAdminPin={adminPin} /> : <Feed matches={matches} pastMatches={pastMatches} pendingApprovals={pendingApprovals} onToggle={toggleJoin} pending={pending} reminders={reminders} onConfirm={confirmComing} onShare={setShareId} mySports={prefs.sports} />
   } else if (route.page === 'kudos') {
     const pm = past.find((x) => x.id === route.id)
     body = pm
@@ -365,6 +368,7 @@ function MainApp({ profile, setProfile, email }) {
   else if (route.page === 'anilar') body = <Gallery />
   else if (route.page === 'cekilis') body = <RafflePage />
   else if (route.page === 'admin-cekilis') body = <AdminRaffle />
+  else if (route.page === 'admin') body = <AdminPage />
   else if (['gizlilik', 'kvkk', 'kosullar'].includes(route.page)) body = <Legal page={route.page} />
   else body = <Feed matches={matches} pastMatches={pastMatches} pendingApprovals={pendingApprovals} onToggle={toggleJoin} pending={pending} reminders={reminders} onConfirm={confirmComing} onShare={setShareId} mySports={prefs.sports} />
 

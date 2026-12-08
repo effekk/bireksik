@@ -17,7 +17,9 @@ export default function Feed({ matches, pastMatches = [], pendingApprovals = [],
   }, [filter])
   const list = matches.filter((m) => filter === 'all' || m.sport === filter)
   const open = matches.filter((m) => !isFull(m)).length
-  const days = [...new Set(list.map((m) => m.day))]
+  const pinned = list.filter((m) => m.pinned)
+  const rest = list.filter((m) => !m.pinned)
+  const days = [...new Set(rest.map((m) => m.day))]
   const pastList = pastMatches.filter((m) => filter === 'all' || m.sport === filter)
 
   return (
@@ -72,18 +74,27 @@ export default function Feed({ matches, pastMatches = [], pendingApprovals = [],
 
       <a href="#anilar" className="gal-link">📸 Bu Haftanın Maçları — Sahadan Kareler →</a>
 
-      {days.length === 0 && (
+      {days.length === 0 && pinned.length === 0 && (
         <div className="empty-state">
           <p>Şu an açık maç yok.</p>
           <a href="#olustur" className="btn primary">Sen bir maç aç</a>
         </div>
       )}
 
+      {pinned.length > 0 && (
+        <section className="day pinned-day">
+          <h2>📌 Öne çıkan</h2>
+          <div className="cards">
+            {pinned.map((m) => <MatchCard key={m.id} match={m} onToggle={onToggle} onShare={onShare} />)}
+          </div>
+        </section>
+      )}
+
       {days.map((d) => (
         <section key={d} className="day">
           <h2>{d}</h2>
           <div className="cards">
-            {list.filter((m) => m.day === d).sort((a, b) => a.time.localeCompare(b.time)).map((m) => (
+            {rest.filter((m) => m.day === d).sort((a, b) => a.time.localeCompare(b.time)).map((m) => (
               <MatchCard key={m.id} match={m} onToggle={onToggle} onShare={onShare} />
             ))}
           </div>

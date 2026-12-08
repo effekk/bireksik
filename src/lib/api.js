@@ -63,6 +63,7 @@ function toMatch(r) {
     size: r.size,
     ready: r.ready,
     wanted: r.wanted || {},
+    pinned: r.pinned || false,
     joins: joins.map((j) => ({ u: j.user_id, plus: j.plus, ...(j.team ? { team: j.team } : {}), ...(j.pos ? { pos: j.pos } : {}) })),
     hostPos: r.host_pos || 'Üst',
     waitlist: wait.map((w) => w.user_id),
@@ -554,6 +555,26 @@ export async function adminSearchUsers(q) {
   const { data, error } = await supabase.rpc('admin_search_users', { q })
   if (error) throw error
   return (data || []).map((r) => ({ id: r.id, name: r.name, instagram: r.instagram, photo: r.photo_url || undefined }))
+}
+export const adminEditMatch = (matchId, f) => rpc('admin_edit_match', {
+  p_match: matchId, p_place: f.place ?? null, p_level: f.level ?? null,
+  p_size: f.size ?? null, p_starts: f.starts ?? null, p_note: f.note ?? null,
+})
+export const adminPinMatch = (matchId, flag) => rpc('admin_pin_match', { p_match: matchId, p_flag: flag })
+export async function adminBroadcast(text, email) {
+  const { data, error } = await supabase.rpc('admin_broadcast', { p_text: text, p_email: !!email })
+  if (error) throw error
+  return data
+}
+export async function adminReports() {
+  const { data, error } = await supabase.rpc('admin_reports')
+  if (error) throw error
+  return (data || []).map((r) => ({
+    id: r.id, createdAt: r.created_at ? new Date(r.created_at) : null,
+    reason: r.reason, detail: r.detail,
+    reporter: r.reporter, reporterName: r.reporter_name,
+    reported: r.reported, reportedName: r.reported_name,
+  }))
 }
 export const adminDisqualify = (userId, flag) => rpc('admin_disqualify', { p_user: userId, p_flag: flag })
 

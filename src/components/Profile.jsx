@@ -232,6 +232,7 @@ export default function Profile({ prefs, onPrefs, onSaveInfo, alerts = {}, onAle
               {ME.instagram && <a className="ig-link" href={instaUrl(ME.instagram)} target="_blank" rel="noopener noreferrer">@{ME.instagram}</a>}
               <div className="p-actions">
                 <button type="button" className="link" onClick={() => setEditing(true)}>Profilini düzenle</button>
+                {ME.dev && <a className="link" href="#admin">⚙️ Admin paneli</a>}
                 <button type="button" className="link muted" onClick={onLogout}>Çıkış yap</button>
               </div>
             </>

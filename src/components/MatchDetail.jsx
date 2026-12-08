@@ -183,7 +183,7 @@ function defaultPos(match, preferred) {
   return Object.keys(open)[0] || 'Fark etmez'
 }
 
-export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemove = () => {}, onInvite = () => {}, onSwitchSide = () => {}, onSetHostSide = () => {}, myPositions = [], onAdminCancel = () => {}, onAdminRemove = () => {}, onAdminAdd = () => {} }) {
+export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemove = () => {}, onInvite = () => {}, onSwitchSide = () => {}, onSetHostSide = () => {}, myPositions = [], onAdminCancel = () => {}, onAdminRemove = () => {}, onAdminAdd = () => {}, onAdminEdit = () => {}, onAdminPin = () => {} }) {
   const guest = useGuest()
   const [showInvite, setShowInvite] = useState(false)
   // Katılımcı adı: misafirde bulanık, kendinde düz, başkalarında profiline link
@@ -366,18 +366,32 @@ export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemo
       {!guest && <MatchPhoto match={match} />}
 
       {!guest && ME.dev && (
-        <AdminPanel match={match} onCancel={onAdminCancel} onRemove={onAdminRemove} onAdd={onAdminAdd} />
+        <AdminPanel match={match} onCancel={onAdminCancel} onRemove={onAdminRemove} onAdd={onAdminAdd} onEdit={onAdminEdit} onPin={onAdminPin} />
       )}
     </div>
   )
 }
 
-function AdminPanel({ match, onCancel, onRemove, onAdd }) {
+function toLocalInput(d) {
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
+function AdminPanel({ match, onCancel, onRemove, onAdd, onEdit, onPin }) {
   const [q, setQ] = useState('')
   const [results, setResults] = useState([])
   const [plus, setPlus] = useState(0)
   const [ask, setAsk] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [ef, setEf] = useState({ place: match.place, level: match.level, size: match.size, starts: toLocalInput(match.start), note: match.note || '' })
   const players = [{ id: match.host, host: true }, ...(match.joins || []).map((j) => ({ id: j.u, plus: j.plus }))]
+  const saveEdit = () => {
+    onEdit(match.id, {
+      place: ef.place, level: ef.level, size: Number(ef.size),
+      starts: ef.starts ? new Date(ef.starts).toISOString() : null, note: ef.note,
+    })
+    setEditing(false)
+  }
 
   const search = async (val) => {
     setQ(val)
@@ -389,6 +403,37 @@ function AdminPanel({ match, onCancel, onRemove, onAdd }) {
     <section className="panel admin-panel">
       <h2>⚙️ Admin araçları</h2>
       <p className="meta small">Sadece sende görünür. Bu maç üzerinde tam yetki.</p>
+
+      <div className="ap-block">
+        <button type="button" className={'btn ' + (match.pinned ? 'ghost' : 'accent')} onClick={() => onPin(match.id, !match.pinned)}>
+          {match.pinned ? 'Sabitlemeyi kaldır' : '📌 Öne çıkar (sabitle)'}
+        </button>
+      </div>
+
+      <div className="ap-block">
+        <h3>Maçı düzenle</h3>
+        {editing ? (
+          <div className="ap-edit">
+            <label>Yer<input value={ef.place} maxLength={80} onChange={(e) => setEf({ ...ef, place: e.target.value })} /></label>
+            <label>Tarih-saat<input type="datetime-local" value={ef.starts} onChange={(e) => setEf({ ...ef, starts: e.target.value })} /></label>
+            <div className="ap-edit-row">
+              <label>Seviye
+                <select value={ef.level} onChange={(e) => setEf({ ...ef, level: e.target.value })}>
+                  {['Fark etmez', 'Yeni başladım', 'Orta', 'İleri'].map((l) => <option key={l}>{l}</option>)}
+                </select>
+              </label>
+              <label>Kişi sayısı<input type="number" min={2} max={22} value={ef.size} onChange={(e) => setEf({ ...ef, size: e.target.value })} /></label>
+            </div>
+            <label>Not<input value={ef.note} maxLength={160} onChange={(e) => setEf({ ...ef, note: e.target.value })} /></label>
+            <div className="ap-confirm-btns">
+              <button type="button" className="btn ghost" onClick={() => setEditing(false)}>Vazgeç</button>
+              <button type="button" className="btn primary" onClick={saveEdit}>Kaydet</button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" className="link" onClick={() => setEditing(true)}>Yer / saat / seviye / kişi / not düzenle</button>
+        )}
+      </div>
 
       <div className="ap-block">
         <h3>Oyuncular</h3>

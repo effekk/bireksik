@@ -1023,3 +1023,17 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 .btn.danger:hover { background: #a93226; }
 .ap-confirm { display: flex; flex-direction: column; gap: 10px; }
 .ap-confirm-btns { display: flex; gap: 8px; }
+
+/* ---------- Admin: düzenleme formu, duyuru, şikayet, öne çıkan ---------- */
+.ap-edit { display: flex; flex-direction: column; gap: 10px; }
+.ap-edit label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.ap-edit input, .ap-edit select { font: inherit; }
+.ap-edit-row { display: flex; gap: 10px; }
+.ap-edit-row label { flex: 1; }
+.ap-check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 8px 0; }
+.admin-page textarea { width: 100%; font: inherit; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; resize: vertical; }
+.ap-reports { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ap-reports li { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.ap-rep-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.ap-rep-detail { margin: 8px 0 0; font-style: italic; }
+.pinned-day > h2 { color: var(--pitch); }
