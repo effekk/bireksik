@@ -16,7 +16,7 @@ export default function MatchPhoto({ match }) {
 
   const sinceStartH = (Date.now() - match.start.getTime()) / 3600000
   const started = sinceStartH >= 0
-  const windowOpen = sinceStartH >= 0 && sinceStartH <= 12
+  const windowOpen = sinceStartH >= 0 && sinceStartH <= 24
   const isParticipant = !guest && (match.host === ME.id || (match.joins || []).some((j) => j.u === ME.id))
 
   async function refresh() {
@@ -68,7 +68,7 @@ export default function MatchPhoto({ match }) {
           <button type="button" className="btn primary" disabled={busy} onClick={() => fileRef.current?.click()}>
             {busy ? 'Yükleniyor…' : photo ? 'Fotoğrafı değiştir' : 'Maç fotoğrafı ekle'}
           </button>
-          <p className="hint">Maç bitişinden sonra 12 saat içinde ekleyebilirsin. Fotoğraf telefonunda küçültülüp yüklenir.</p>
+          <p className="hint">Maç bitişinden sonra 24 saat içinde ekleyebilirsin. Fotoğraf telefonunda küçültülüp yüklenir.</p>
         </div>
       )}
 

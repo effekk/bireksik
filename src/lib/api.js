@@ -78,7 +78,8 @@ function toMatch(r) {
 export async function loadAll() {
   // Biten maçların +2 puanını al (her maç bir kez; sunucu kontrol eder)
   await supabase.rpc('settle_my_matches').then(() => {}, () => {})
-  const since = new Date(Date.now() - KUDOS_WINDOW_H * 3600000).toISOString()
+  // Yaklaşan maçlar + bu haftanın (son 7 gün) geçmiş maçları için yeterince geri git
+  const since = new Date(Date.now() - 7 * 24 * 3600000).toISOString()
   const { data: rows, error } = await supabase
     .from('matches')
     .select('*, joins(*), waitlist(*), match_private(wa_link)')
@@ -117,10 +118,18 @@ export async function loadAll() {
   const all = rows.map(toMatch)
   const upcoming = all.filter((m) => m.start > now)
 
-  // Biten, içinde olduğum ve henüz takdir etmediğim maçlar
+  // Ana sayfada "Geçmiş maçlar" bölümü: bu haftanın (son 7 gün) oynanan maçları
+  // (içinde en az bir katılan olanlar), en yeniden eskiye
+  const pastMatches = all
+    .filter((m) => m.start <= now)
+    .filter((m) => (m.joins?.length || 0) >= 1)
+    .sort((a, b) => b.start - a.start)
+
+  // Biten, içinde olduğum ve henüz takdir etmediğim maçlar (takdir penceresi: 48s)
   const givenSet = new Set(given.map((g) => g.match_id))
   const past = all
     .filter((m) => m.start <= now)
+    .filter((m) => (now - m.start) / 3600000 <= KUDOS_WINDOW_H)
     .filter((m) => m.host === ME.id || m.joins.some((j) => j.u === ME.id))
     .map((m) => {
       const players = [m.host, ...m.joins.map((j) => j.u)].filter((v, i, a) => a.indexOf(v) === i)
@@ -136,7 +145,7 @@ export async function loadAll() {
     })
     .filter((p) => p.players.length > 1)
 
-  return { upcoming, past }
+  return { upcoming, past, pastMatches }
 }
 
 // Misafir (üye olmayan) için: açık maçlar, isim/profil olmadan.

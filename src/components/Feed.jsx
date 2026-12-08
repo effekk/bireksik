@@ -7,7 +7,7 @@ import { ME, SPORTS, applyTheme } from '../data/mock.js'
 
 const FILTERS = [{ key: 'all', label: 'Tümü' }, ...SPORTS]
 
-export default function Feed({ matches, onToggle, pending = [], reminders = [], onConfirm, onShare, mySports = ['padel', 'halisaha'], hideHero = false }) {
+export default function Feed({ matches, pastMatches = [], onToggle, pending = [], reminders = [], onConfirm, onShare, mySports = ['padel', 'halisaha'], hideHero = false }) {
   // Tek spor oynayan biri listeyi direkt o sporla görür (istersen filtreden değiştirebilir)
   const [filter, setFilter] = useState(mySports.length === 1 ? mySports[0] : 'all')
   // Seçili spora göre site temasını yumuşakça kaydır
@@ -18,6 +18,7 @@ export default function Feed({ matches, onToggle, pending = [], reminders = [], 
   const list = matches.filter((m) => filter === 'all' || m.sport === filter)
   const open = matches.filter((m) => !isFull(m)).length
   const days = [...new Set(list.map((m) => m.day))]
+  const pastList = pastMatches.filter((m) => filter === 'all' || m.sport === filter)
 
   return (
     <>
@@ -80,6 +81,17 @@ export default function Feed({ matches, onToggle, pending = [], reminders = [], 
           </div>
         </section>
       ))}
+
+      {pastList.length > 0 && (
+        <section className="day past-day">
+          <h2>Geçmiş maçlar <span className="past-hint">bu hafta · fotoğraf ekleyebilirsin</span></h2>
+          <div className="cards">
+            {pastList.map((m) => (
+              <MatchCard key={m.id} match={m} past onToggle={onToggle} onShare={onShare} />
+            ))}
+          </div>
+        </section>
+      )}
     </>
   )
 }
