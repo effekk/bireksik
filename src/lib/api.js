@@ -654,3 +654,48 @@ export const withdrawTeam = (tid) => rpc('withdraw_team', { p_tid: tid })
 export const generateBracket = (tid) => rpc('generate_bracket', { p_tid: tid })
 export const setMatchResult = (matchId, winnerId, score) => rpc('set_match_result', { p_match: matchId, p_winner: winnerId, p_score: score || null })
 export const addTournamentAdmin = (tid, userId) => rpc('admin_add_tournament_admin', { p_tid: tid, p_user: userId })
+
+// ============ Kulüpler ============
+export async function clubsList() {
+  const { data, error } = await supabase.rpc('clubs_list')
+  if (error) throw error
+  return (data || []).map((c) => ({ id: c.id, slug: c.slug, name: c.name, tagline: c.tagline, logo: c.logo_url }))
+}
+export async function clubBySlug(slug) {
+  const { data, error } = await supabase.rpc('club_by_slug', { p_slug: slug })
+  if (error) throw error
+  const c = (data || [])[0]
+  if (!c) return null
+  return {
+    id: c.id, slug: c.slug, name: c.name, tagline: c.tagline, about: c.about, logo: c.logo_url,
+    phone: c.phone, email: c.email, instagram: c.instagram, address: c.address, mapsUrl: c.maps_url,
+    members: c.members, isAdmin: c.is_admin, isMember: c.is_member,
+  }
+}
+export async function clubMembers(clubId) {
+  const { data, error } = await supabase.rpc('club_members_list', { p_club: clubId })
+  if (error) throw error
+  return (data || []).map((m) => ({ id: m.user_id, name: m.name, instagram: m.instagram, photo: m.photo_url || undefined, role: m.role, mine: m.mine }))
+}
+export async function clubTournaments(clubId) {
+  const { data, error } = await supabase.rpc('club_tournaments', { p_club: clubId })
+  if (error) throw error
+  return (data || []).map((t) => ({ id: t.id, slug: t.slug, title: t.title, status: t.status, teams: t.teams, size: t.size }))
+}
+export const joinClub = (clubId) => rpc('join_club', { p_club: clubId })
+export const leaveClub = (clubId) => rpc('leave_club', { p_club: clubId })
+export const clubAddMember = (clubId, userId, role = 'member') => rpc('club_add_member', { p_club: clubId, p_user: userId, p_role: role })
+export const clubRemoveMember = (clubId, userId) => rpc('club_remove_member', { p_club: clubId, p_user: userId })
+export const clubSetRole = (clubId, userId, role) => rpc('club_set_role', { p_club: clubId, p_user: userId, p_role: role })
+export const clubUpdateInfo = (clubId, f) => rpc('club_update_info', {
+  p_club: clubId, p_name: f.name ?? null, p_tagline: f.tagline ?? null, p_about: f.about ?? null,
+  p_phone: f.phone ?? null, p_email: f.email ?? null, p_instagram: f.instagram ?? null,
+  p_address: f.address ?? null, p_maps_url: f.mapsUrl ?? null,
+})
+export async function createTournament(clubId, title, size = 16) {
+  const { data, error } = await supabase.rpc('create_tournament', { p_club: clubId, p_title: title, p_size: size })
+  if (error) throw error
+  return data
+}
+export const setTournamentStatus = (tid, status) => rpc('set_tournament_status', { p_tid: tid, p_status: status })
+export const deleteTournament = (tid) => rpc('delete_tournament', { p_tid: tid })

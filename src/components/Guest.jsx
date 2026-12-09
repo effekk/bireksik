@@ -18,6 +18,7 @@ function readGuestHash() {
   const h = window.location.hash.replace('#', '')
   if (h.startsWith('mac-')) return { page: 'detail', id: h.slice(4) }
   if (h.startsWith('turnuva-')) return { page: 'turnuva', slug: h.slice(8) }
+  if (h.startsWith('kulup-')) return { page: 'kulup', slug: h.slice(6) }
   if (h === 'kulup') return { page: 'kulup' }
   if (h === 'cekilis') return { page: 'cekilis' }
   if (['gizlilik', 'kvkk', 'kosullar'].includes(h)) return { page: 'legal', which: h }
@@ -133,7 +134,7 @@ function GuestApp({ onAuth }) {
   } else if (route.page === 'cekilis') {
     body = <main className="wrap page" key="cekilis"><RafflePage guest onAuth={onAuth} /></main>
   } else if (route.page === 'kulup') {
-    body = <main className="wrap page" key="kulup"><ClubPage /></main>
+    body = <main className="wrap page" key={'c' + (route.slug || '')}><ClubPage slug={route.slug} onAuth={onAuth} /></main>
   } else if (route.page === 'turnuva') {
     body = <main className="wrap page" key={'t' + route.slug}><TournamentPage slug={route.slug} onAuth={onAuth} /></main>
   } else if (route.page === 'legal') {

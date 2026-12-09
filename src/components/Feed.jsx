@@ -4,6 +4,26 @@ import Reminder from './Reminder.jsx'
 import RaffleBanner from './RaffleBanner.jsx'
 import { isFull } from '../lib/match.js'
 import { ME, SPORTS, applyTheme } from '../data/mock.js'
+import { clubsList } from '../lib/api.js'
+
+function Partners() {
+  const [clubs, setClubs] = useState([])
+  useEffect(() => { clubsList().then(setClubs).catch(() => {}) }, [])
+  if (clubs.length === 0) return null
+  return (
+    <section className="partners">
+      <h2>Partnerlerimiz</h2>
+      <div className="partner-row">
+        {clubs.map((c) => (
+          <a key={c.id} className="partner-card" href={'#kulup-' + c.slug}>
+            {c.logo && <img src={c.logo} alt={c.name} width="56" height="56" loading="lazy" />}
+            <div><b>{c.name}</b>{c.tagline && <small>{c.tagline}</small>}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
 
 const FILTERS = [{ key: 'all', label: 'Tümü' }, ...SPORTS]
 
@@ -24,6 +44,8 @@ export default function Feed({ matches, pastMatches = [], pendingApprovals = [],
 
   return (
     <>
+      {!hideHero && <Partners />}
+
       {!hideHero && <RaffleBanner />}
 
       {!hideHero && (
@@ -73,7 +95,6 @@ export default function Feed({ matches, pastMatches = [], pendingApprovals = [],
       </div>
 
       <a href="#anilar" className="gal-link">📸 Bu Haftanın Maçları — Sahadan Kareler →</a>
-      <a href="#kulup" className="gal-link trn-link">🏆 Kulüp Turnuvaları — Takımını kur →</a>
 
       {days.length === 0 && pinned.length === 0 && (
         <div className="empty-state">

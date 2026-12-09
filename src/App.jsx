@@ -34,6 +34,7 @@ function readRoute() {
   if (h.startsWith('takdir-')) return { page: 'kudos', id: h.slice(7) }
   if (h.startsWith('kisi-')) return { page: 'person', id: h.slice(5) }
   if (h.startsWith('turnuva-')) return { page: 'turnuva', slug: h.slice(8) }
+  if (h.startsWith('kulup-')) return { page: 'kulup', slug: h.slice(6) }
   if (['olustur', 'profil', 'kisiler', 'teklifler', 'gizlilik', 'kvkk', 'kosullar', 'anilar', 'cekilis', 'admin-cekilis', 'admin', 'kulup'].includes(h)) return { page: h }
   return { page: 'maclar' }
 }
@@ -372,7 +373,7 @@ function MainApp({ profile, setProfile, email }) {
   else if (route.page === 'cekilis') body = <RafflePage />
   else if (route.page === 'admin-cekilis') body = <AdminRaffle />
   else if (route.page === 'admin') body = <AdminPage />
-  else if (route.page === 'kulup') body = <ClubPage />
+  else if (route.page === 'kulup') body = <ClubPage key={route.slug || 'default'} slug={route.slug} />
   else if (route.page === 'turnuva') body = <TournamentPage key={route.slug} slug={route.slug} />
   else if (['gizlilik', 'kvkk', 'kosullar'].includes(route.page)) body = <Legal page={route.page} />
   else body = <Feed matches={matches} pastMatches={pastMatches} pendingApprovals={pendingApprovals} onToggle={toggleJoin} pending={pending} reminders={reminders} onConfirm={confirmComing} onShare={setShareId} mySports={prefs.sports} />
