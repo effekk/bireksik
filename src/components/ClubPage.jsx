@@ -5,7 +5,9 @@ import {
   clubBySlug, clubMembers, clubTournaments, joinClub, leaveClub,
   clubAddMember, clubRemoveMember, clubSetRole, clubUpdateInfo,
   createTournament, setTournamentStatus, deleteTournament, loadPeople,
+  clubMedia, clubAddPhoto, clubDeletePhoto,
 } from '../lib/api.js'
+import PhotoCropper from './PhotoCropper.jsx'
 
 const STATUS = {
   registration: { label: 'Kayıtlar açık', cls: 'open' },
@@ -52,6 +54,7 @@ export default function ClubPage({ slug, onAuth }) {
   const [club, setClub] = useState(undefined)
   const [members, setMembers] = useState([])
   const [tourneys, setTourneys] = useState([])
+  const [media, setMedia] = useState([])
   const [err, setErr] = useState('')
   const trnRef = useRef(null)
 
@@ -62,6 +65,8 @@ export default function ClubPage({ slug, onAuth }) {
       if (c) {
         const [m, t] = await Promise.all([clubMembers(c.id), clubTournaments(c.id)])
         setMembers(m); setTourneys(t)
+        // Medya ayrı çekilir: 48 numaralı migrasyon çalışmadıysa sayfa yine de açılsın.
+        clubMedia(c.id).then(setMedia).catch(() => setMedia([]))
       }
     } catch (e) { setErr(trError(e)) }
   }
@@ -71,6 +76,9 @@ export default function ClubPage({ slug, onAuth }) {
   if (club === null) return <div className="clubx"><a href="#maclar" className="clubx-back">← BirEksik</a><p className="meta" style={{ padding: 24 }}>Kulüp bulunamadı.</p></div>
 
   const openT = tourneys.find((t) => t.status === 'registration')
+  const aboutPhoto = media.find((p) => p.kind === 'about')
+  const moments = media.filter((p) => p.kind === 'moment')
+  const champions = media.filter((p) => p.kind === 'champion')
 
   return (
     <div className="clubx club-theme">
@@ -107,14 +115,30 @@ export default function ClubPage({ slug, onAuth }) {
         {/* HAKKIMIZDA + istatistik */}
         <section className="cx-sec reveal">
           <span className="eyebrow">Hakkımızda</span>
-          <h2 className="lead">{club.tagline || 'Sahada buluşan topluluk.'}</h2>
-          {club.about && <p className="sub">{club.about}</p>}
+          {aboutPhoto ? (
+            <div className="cx-about-row">
+              <div className="cx-about-txt">
+                <h2 className="lead">{club.tagline || 'Sahada buluşan topluluk.'}</h2>
+                {club.about && <p className="sub">{club.about}</p>}
+              </div>
+              <div className="cx-about-media">
+                <img className="cx-about-img" src={aboutPhoto.url} alt={club.name} />
+                {club.isAdmin && <button type="button" className="media-del" title="Fotoğrafı sil" onClick={async () => { if (window.confirm('Hakkımızda fotoğrafı silinsin mi?')) { try { await clubDeletePhoto(aboutPhoto.id); load() } catch (e) { setErr(trError(e)) } } }}>Sil</button>}
+              </div>
+            </div>
+          ) : (
+            <>
+              <h2 className="lead">{club.tagline || 'Sahada buluşan topluluk.'}</h2>
+              {club.about && <p className="sub">{club.about}</p>}
+            </>
+          )}
           <div className="cx-stats">
             <div className="cx-stat"><CountNum value={tourneys.length} /><span>turnuva</span></div>
             <div className="cx-stat"><CountNum value={members.length} /><span>üye</span></div>
             <div className="cx-stat"><b>Padel</b><span>branş</span></div>
             <div className="cx-stat"><b>BirEksik</b><span>iş birliği</span></div>
           </div>
+          {club.isAdmin && <MediaAdder clubId={club.id} kind="about" aspect={16 / 9} outW={1400} label={aboutPhoto ? 'Hakkımızda fotoğrafını değiştir' : 'Hakkımızda fotoğrafı ekle'} title="Hakkımızda fotoğrafı" onDone={load} />}
           {club.isAdmin && <InfoEditor club={club} onDone={load} />}
         </section>
 
@@ -157,8 +181,13 @@ export default function ClubPage({ slug, onAuth }) {
           {members.length === 0 && <p className="meta small">Henüz BirEksik'e üye olan oyuncu eklenmedi.</p>}
           <ul className="club-members">
             {members.map((m) => (
-              <li key={m.id}>
-                <a className="plink" href={'#kisi-' + m.id}>{m.name}</a>
+              <li key={m.id} className="cm-row">
+                <a className="plink cm-link" href={'#kisi-' + m.id}>
+                  {m.photo
+                    ? <img className="cm-avatar" src={m.photo} alt="" loading="lazy" />
+                    : <span className="cm-avatar cm-avatar-ph" aria-hidden="true">{(m.name || '?').trim().charAt(0).toUpperCase()}</span>}
+                  <span className="cm-name">{m.name}</span>
+                </a>
                 {m.role === 'admin' && <span className="role-badge">yönetici</span>}
                 {club.isAdmin && !m.mine && (
                   <span className="cm-actions">
@@ -172,18 +201,49 @@ export default function ClubPage({ slug, onAuth }) {
           {club.isAdmin && <AddMember clubId={club.id} onDone={load} />}
         </section>
 
-        {/* İLETİŞİM */}
-        {(club.phone || club.email || club.instagram || club.address || club.mapsUrl) && (
+        {/* ANLAR ŞERİDİ */}
+        {(moments.length > 0 || club.isAdmin) && (
           <section className="cx-sec reveal">
-            <span className="eyebrow">İletişim & Konum</span>
+            <span className="eyebrow">Anlar</span>
+            <h2 className="lead">Sahadan kareler</h2>
+            {moments.length === 0 && <p className="sub">Henüz foto eklenmedi. İlk kareyi sen ekle.</p>}
+            {moments.length > 0 && <MomentsStrip photos={moments} admin={club.isAdmin} onDelete={async (id) => { try { await clubDeletePhoto(id); load() } catch (e) { setErr(trError(e)) } }} />}
+            {club.isAdmin && <MediaAdder clubId={club.id} kind="moment" aspect={4 / 3} outW={1100} label="Anlara foto ekle" title="Anlar fotoğrafı" onDone={load} />}
+          </section>
+        )}
+
+        {/* GEÇMİŞ ŞAMPİYONLAR */}
+        {(champions.length > 0 || club.isAdmin) && (
+          <section className="cx-sec reveal">
+            <span className="eyebrow">Şampiyonlar</span>
+            <h2 className="lead">Geçmiş Şampiyonlar</h2>
+            {champions.length === 0 && <p className="sub">Geçmiş şampiyonların fotoğraflarını buraya ekleyebilirsin.</p>}
+            {champions.length > 0 && (
+              <div className="champ-grid">
+                {champions.map((c) => (
+                  <figure key={c.id} className="champ">
+                    <img src={c.url} alt={c.caption || 'Şampiyon'} loading="lazy" />
+                    {c.caption && <figcaption>{c.caption}</figcaption>}
+                    {club.isAdmin && <button type="button" className="media-del" onClick={async () => { if (window.confirm('Bu şampiyon fotoğrafı silinsin mi?')) { try { await clubDeletePhoto(c.id); load() } catch (e) { setErr(trError(e)) } } }}>Sil</button>}
+                  </figure>
+                ))}
+              </div>
+            )}
+            {club.isAdmin && <MediaAdder clubId={club.id} kind="champion" aspect={4 / 3} outW={1100} label="Şampiyon ekle" title="Şampiyon fotoğrafı" withCaption onDone={load} />}
+          </section>
+        )}
+
+        {/* İLETİŞİM */}
+        {(club.phone || club.email || club.instagram) && (
+          <section className="cx-sec reveal">
+            <span className="eyebrow">İletişim</span>
             <h2 className="lead">Bize ulaş.</h2>
+            <p className="sub">Belirli bir adresimiz yok — sahalarda buluşan bir topluluğuz. Bize şuradan ulaşabilirsin:</p>
             <div className="ilist">
-              {club.address && <div className="it"><span className="k">Adres</span><span>{club.address}</span></div>}
-              {club.phone && <div className="it"><span className="k">Telefon</span><span><a href={'tel:' + club.phone}>{club.phone}</a></span></div>}
               {club.instagram && <div className="it"><span className="k">Instagram</span><span><a href={'https://instagram.com/' + club.instagram} target="_blank" rel="noopener">@{club.instagram}</a></span></div>}
+              {club.phone && <div className="it"><span className="k">Telefon</span><span><a href={'tel:' + club.phone}>{club.phone}</a></span></div>}
               {club.email && <div className="it"><span className="k">E-posta</span><span><a href={'mailto:' + club.email}>{club.email}</a></span></div>}
             </div>
-            {club.mapsUrl && <a className="btn primary" style={{ marginTop: 18 }} href={club.mapsUrl} target="_blank" rel="noopener">Yol tarifi al →</a>}
           </section>
         )}
 
@@ -222,7 +282,7 @@ function InfoEditor({ club, onDone }) {
     <div className="admin-strip">
       <h3>Kulüp bilgileri</h3>
       <div className="club-edit">
-        {[['name', 'Kulüp adı'], ['tagline', 'Alt başlık'], ['phone', 'Telefon'], ['email', 'E-posta'], ['instagram', 'Instagram (@ olmadan)'], ['address', 'Adres'], ['mapsUrl', 'Harita linki']].map(([k, label]) => (
+        {[['name', 'Kulüp adı'], ['tagline', 'Alt başlık'], ['phone', 'Telefon'], ['email', 'E-posta'], ['instagram', 'Instagram (@ olmadan)']].map(([k, label]) => (
           <label key={k}>{label}<input value={f[k] || ''} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></label>
         ))}
         <label>Hakkında<textarea rows={3} value={f.about || ''} onChange={(e) => setF({ ...f, about: e.target.value })} /></label>
@@ -279,6 +339,73 @@ function AddMember({ clubId, onDone }) {
         </ul>
       )}
       {err && <p className="err">{err}</p>}
+    </div>
+  )
+}
+
+// Anlar şeridi — yatay kaydırılır; merkeze gelen foto smooth büyür (coverflow).
+function MomentsStrip({ photos, admin, onDelete }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current; if (!el) return
+    let raf
+    const update = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect()
+        const cx = r.left + r.width / 2
+        el.querySelectorAll('.moment').forEach((it) => {
+          const ir = it.getBoundingClientRect()
+          const d = Math.abs(cx - (ir.left + ir.width / 2))
+          const t = Math.max(0, 1 - d / (r.width / 2))   // 1 merkezde → 0 kenarda
+          it.style.transform = `scale(${(1 + 0.34 * t).toFixed(3)})`
+          it.style.opacity = (0.5 + 0.5 * t).toFixed(3)
+          it.style.zIndex = String(Math.round(t * 10))
+        })
+      })
+    }
+    update()
+    el.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => { el.removeEventListener('scroll', update); window.removeEventListener('resize', update); cancelAnimationFrame(raf) }
+  }, [photos])
+  return (
+    <div className="moments" ref={ref}>
+      {photos.map((p) => (
+        <div key={p.id} className="moment">
+          <img src={p.url} alt={p.caption || ''} loading="lazy" draggable="false" />
+          {admin && <button type="button" className="media-del" onClick={() => { if (window.confirm('Bu foto silinsin mi?')) onDelete(p.id) }}>Sil</button>}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// Admin: foto ekleme (kırpma penceresini açar). withCaption → önce başlık ister (şampiyon).
+function MediaAdder({ clubId, kind, aspect, outW, label, title, withCaption, onDone }) {
+  const [open, setOpen] = useState(false)
+  const [caption, setCaption] = useState('')
+  const [err, setErr] = useState('')
+  const start = () => {
+    if (withCaption && caption.trim().length < 2) { setErr('Önce başlık yaz (örn: 2026 Kış · Ahmet & Mehmet).'); return }
+    setErr(''); setOpen(true)
+  }
+  return (
+    <div className="media-adder">
+      {withCaption && (
+        <input className="media-cap" value={caption} onChange={(e) => setCaption(e.target.value)}
+          placeholder="Şampiyon başlığı (örn: 2026 Kış · Ahmet & Mehmet)" />
+      )}
+      <button type="button" className="link" onClick={start}>＋ {label}</button>
+      {err && <p className="err">{err}</p>}
+      {open && (
+        <PhotoCropper aspect={aspect} outW={outW} title={title}
+          onCancel={() => setOpen(false)}
+          onSave={async (url) => {
+            try { await clubAddPhoto(clubId, kind, url, withCaption ? caption.trim() : null); setOpen(false); setCaption(''); onDone() }
+            catch (e) { setErr(trError(e)); setOpen(false) }
+          }} />
+      )}
     </div>
   )
 }

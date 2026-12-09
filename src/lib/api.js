@@ -699,3 +699,13 @@ export async function createTournament(clubId, title, size = 16) {
 }
 export const setTournamentStatus = (tid, status) => rpc('set_tournament_status', { p_tid: tid, p_status: status })
 export const deleteTournament = (tid) => rpc('delete_tournament', { p_tid: tid })
+
+// Kulüp medyası (Hakkımızda fotosu, Anlar şeridi, Geçmiş Şampiyonlar)
+export async function clubMedia(clubId) {
+  const { data, error } = await supabase.rpc('club_media', { p_club: clubId })
+  if (error) throw error
+  return (data || []).map((p) => ({ id: p.id, kind: p.kind, url: p.url, caption: p.caption || '', sort: p.sort }))
+}
+export const clubAddPhoto = (clubId, kind, url, caption = null) => rpc('club_add_photo', { p_club: clubId, p_kind: kind, p_url: url, p_caption: caption })
+export const clubDeletePhoto = (id) => rpc('club_delete_photo', { p_id: id })
+export const clubUpdatePhoto = (id, caption) => rpc('club_update_photo', { p_id: id, p_caption: caption })
