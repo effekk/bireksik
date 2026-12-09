@@ -79,7 +79,8 @@ export default function ClubPage({ slug, onAuth }) {
       {/* HERO */}
       <header className="cx-hero">
         <div className="cx-hero-inner reveal">
-          {club.logo && <img className="cx-logo" src={club.logo} alt={club.name} width="110" height="110" />}
+          {club.logo && <img className="cx-logo" src={club.logo} alt={club.name} width="132" height="132" />}
+          <div className="cx-hero-text">
           <span className="cx-kicker">📍 İzmir · BirEksik iş birliğiyle</span>
           <h1>{club.name}</h1>
           {club.tagline && <p className="cx-sub">{club.tagline}</p>}
@@ -96,6 +97,7 @@ export default function ClubPage({ slug, onAuth }) {
             <button type="button" className="cx-leave" onClick={async () => { try { await leaveClub(club.id); load() } catch (e) { setErr(trError(e)) } }}>Kulüpten ayrıl</button>
           )}
           {guest && <p className="cx-note">Kulübe katılmak için <button type="button" className="link" onClick={() => onAuth?.('signup')}>üye ol</button>.</p>}
+          </div>
         </div>
       </header>
 
@@ -127,8 +129,11 @@ export default function ClubPage({ slug, onAuth }) {
               return (
                 <div key={t.id} className="trn-card">
                   <a href={'#turnuva-' + t.slug} className="trn-card-main">
-                    <div className="trn-top"><b>{t.title}</b><span className={'trn-badge ' + st.cls}>{st.label}</span></div>
-                    <p className="meta small">{t.teams}/{t.size} takım</p>
+                    <div className="trn-photo" aria-hidden="true" />
+                    <div className="trn-body">
+                      <div className="trn-top"><b>{t.title}</b><span className={'trn-badge ' + st.cls}>{st.label}</span></div>
+                      <p className="meta small">{t.teams}/{t.size} takım</p>
+                    </div>
                   </a>
                   {club.isAdmin && (
                     <div className="trn-admin">
@@ -148,8 +153,7 @@ export default function ClubPage({ slug, onAuth }) {
         {/* ÜYELER */}
         <section className="cx-sec reveal">
           <span className="eyebrow">Üyeler</span>
-          <h2 className="lead">BirEksik'teki kadro <span className="trn-count">{members.length}</span></h2>
-          <p className="sub">Kulübün BirEksik'e üye olan oyuncuları. Her üye burada olmak zorunda değil.</p>
+          <h2 className="lead">BirEksik'teki Üyeler <span className="trn-count">{members.length}</span></h2>
           {members.length === 0 && <p className="meta small">Henüz BirEksik'e üye olan oyuncu eklenmedi.</p>}
           <ul className="club-members">
             {members.map((m) => (
