@@ -44,7 +44,7 @@ export default function Feed({ matches, pastMatches = [], pendingApprovals = [],
 
   return (
     <>
-      {!hideHero && <Partners />}
+      {/* Partnerlerimiz: resmi anlaşma olana kadar gizli. Geri açmak için: {!hideHero && <Partners />} */}
 
       {!hideHero && <RaffleBanner />}
 
