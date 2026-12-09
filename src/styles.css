@@ -1239,8 +1239,8 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 .champ figcaption { padding: 12px 14px; font-weight: 700; font-size: 14px; color: var(--ink); }
 
 /* Foto kırpma penceresi */
-.pc-overlay { position: fixed; inset: 0; z-index: 1000; background: rgb(0 0 0 / .62); display: flex; align-items: center; justify-content: center; padding: 18px; }
-.pc-box { width: 100%; max-width: 440px; background: var(--bg); border-radius: 18px; padding: 20px; box-shadow: 0 24px 60px rgb(0 0 0 / .4); }
+.pc-overlay { position: fixed; inset: 0; z-index: 1000; background: rgb(0 0 0 / .62); display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.pc-box { width: 100%; max-width: 440px; margin: auto; background: var(--bg); border-radius: 18px; padding: 20px; box-shadow: 0 24px 60px rgb(0 0 0 / .4); }
 .pc-box h3 { margin: 0 0 14px; font-size: 18px; }
 .pc-pick { display: block; border: 2px dashed var(--line); border-radius: 14px; padding: 34px; text-align: center; cursor: pointer; color: var(--muted); font-weight: 600; }
 .pc-pick:hover { border-color: var(--accent); color: var(--accent); }
