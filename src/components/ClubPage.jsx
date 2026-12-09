@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useGuest } from '../lib/guest.js'
 import { trError } from '../lib/supabase.js'
 import {
@@ -21,6 +21,7 @@ export default function ClubPage({ slug, onAuth }) {
   const [members, setMembers] = useState([])
   const [tourneys, setTourneys] = useState([])
   const [err, setErr] = useState('')
+  const trnRef = useRef(null)
 
   async function load() {
     try {
@@ -34,98 +35,139 @@ export default function ClubPage({ slug, onAuth }) {
   }
   useEffect(() => { load() }, [s])
 
-  if (club === undefined) return <div className="club-theme club-page"><p className="meta">Yükleniyor…</p></div>
-  if (club === null) return <div className="club-theme club-page"><a href="#maclar" className="back">← BirEksik</a><p className="meta">Kulüp bulunamadı.</p></div>
+  if (club === undefined) return <div className="clubx"><p className="meta" style={{ padding: 24 }}>Yükleniyor…</p></div>
+  if (club === null) return <div className="clubx"><a href="#maclar" className="clubx-back">← BirEksik</a><p className="meta" style={{ padding: 24 }}>Kulüp bulunamadı.</p></div>
+
+  const openT = tourneys.find((t) => t.status === 'registration')
 
   return (
-    <div className="club-theme club-page">
-      <a href="#maclar" className="back">← BirEksik</a>
+    <div className="clubx club-theme">
+      <a href="#maclar" className="clubx-back">← BirEksik</a>
 
-      <header className="club-hero">
-        {club.logo && (
-          <picture className="club-logo">
-            <img src={club.logo} alt={club.name} width="120" height="120" />
-          </picture>
-        )}
-        <span className="club-kicker">BirEksik iş birliğiyle</span>
-        <h1>{club.name}</h1>
-        {club.tagline && <p className="club-sub">{club.tagline}</p>}
-        {club.about && <p>{club.about}</p>}
-        {!guest && !club.isMember && !club.isAdmin && (
-          <button type="button" className="btn primary" onClick={async () => { try { await joinClub(club.id); load() } catch (e) { setErr(trError(e)) } }}>Kulübe katıl</button>
-        )}
-        {!guest && club.isMember && !club.isAdmin && (
-          <button type="button" className="link muted" onClick={async () => { try { await leaveClub(club.id); load() } catch (e) { setErr(trError(e)) } }}>Kulüpten ayrıl</button>
-        )}
-        {guest && <p className="meta small">Kulübe katılmak için <button type="button" className="link" onClick={() => onAuth?.('signup')}>üye ol</button>.</p>}
+      {/* HERO */}
+      <header className="cx-hero">
+        <div className="cx-hero-inner reveal">
+          {club.logo && <img className="cx-logo" src={club.logo} alt={club.name} width="110" height="110" />}
+          <span className="cx-kicker">📍 İzmir · BirEksik iş birliğiyle</span>
+          <h1>{club.name}</h1>
+          {club.tagline && <p className="cx-sub">{club.tagline}</p>}
+          <div className="cx-btns">
+            {openT
+              ? <a className="btn primary" href={'#turnuva-' + openT.slug}>Turnuvaya kayıt ol →</a>
+              : <button type="button" className="btn primary" onClick={() => trnRef.current?.scrollIntoView({ behavior: 'smooth' })}>Turnuvalar</button>}
+            <a className="btn ghost" href="#maclar">Oyuncu bul →</a>
+          </div>
+          {!guest && !club.isMember && !club.isAdmin && (
+            <button type="button" className="cx-join" onClick={async () => { try { await joinClub(club.id); load() } catch (e) { setErr(trError(e)) } }}>+ Kulübe katıl</button>
+          )}
+          {!guest && club.isMember && !club.isAdmin && (
+            <button type="button" className="cx-leave" onClick={async () => { try { await leaveClub(club.id); load() } catch (e) { setErr(trError(e)) } }}>Kulüpten ayrıl</button>
+          )}
+          {guest && <p className="cx-note">Kulübe katılmak için <button type="button" className="link" onClick={() => onAuth?.('signup')}>üye ol</button>.</p>}
+        </div>
       </header>
 
-      {err && <p className="err">{err}</p>}
+      <div className="cx-body">
+        {err && <p className="err">{err}</p>}
 
-      {club.isAdmin && <InfoEditor club={club} onDone={load} />}
-
-      {/* İLETİŞİM / ULAŞIM */}
-      {(club.phone || club.email || club.instagram || club.address || club.mapsUrl) && (
-        <section className="club-sec">
-          <h2>İletişim & Ulaşım</h2>
-          <ul className="club-contact">
-            {club.phone && <li>📞 <a href={'tel:' + club.phone}>{club.phone}</a></li>}
-            {club.email && <li>✉️ <a href={'mailto:' + club.email}>{club.email}</a></li>}
-            {club.instagram && <li>📸 <a href={'https://instagram.com/' + club.instagram} target="_blank" rel="noopener">@{club.instagram}</a></li>}
-            {club.address && <li>📍 {club.address}</li>}
-            {club.mapsUrl && <li>🗺️ <a href={club.mapsUrl} target="_blank" rel="noopener">Haritada aç</a></li>}
-          </ul>
+        {/* HAKKIMIZDA + istatistik */}
+        <section className="cx-sec reveal">
+          <span className="eyebrow">Hakkımızda</span>
+          <h2 className="lead">{club.tagline || 'Sahada buluşan topluluk.'}</h2>
+          {club.about && <p className="sub">{club.about}</p>}
+          <div className="cx-stats">
+            <div className="cx-stat"><b>{tourneys.length}</b><span>turnuva</span></div>
+            <div className="cx-stat"><b>{members.length}</b><span>üye</span></div>
+            <div className="cx-stat"><b>Padel</b><span>branş</span></div>
+            <div className="cx-stat"><b>BirEksik</b><span>iş birliği</span></div>
+          </div>
+          {club.isAdmin && <InfoEditor club={club} onDone={load} />}
         </section>
-      )}
 
-      {/* TURNUVALAR */}
-      <section className="club-sec">
-        <h2>Turnuvalar</h2>
-        {tourneys.length === 0 && <p className="meta">Şu an turnuva yok.</p>}
-        <div className="trn-list">
-          {tourneys.map((t) => {
-            const st = STATUS[t.status] || { label: t.status, cls: '' }
-            return (
-              <div key={t.id} className="trn-card">
-                <a href={'#turnuva-' + t.slug} className="trn-card-main">
-                  <div className="trn-top"><b>{t.title}</b><span className={'trn-badge ' + st.cls}>{st.label}</span></div>
-                  <p className="meta small">{t.teams}/{t.size} takım</p>
-                </a>
-                {club.isAdmin && (
-                  <div className="trn-admin">
-                    {t.status !== 'registration'
-                      ? <button type="button" className="link" onClick={async () => { try { await setTournamentStatus(t.id, 'registration'); load() } catch (e) { setErr(trError(e)) } }}>Kayıtları aç</button>
-                      : <button type="button" className="link" onClick={async () => { try { await setTournamentStatus(t.id, 'done'); load() } catch (e) { setErr(trError(e)) } }}>Kapat</button>}
-                    <button type="button" className="link danger" onClick={async () => { if (window.confirm('Turnuva silinsin mi? Takımlar ve fikstür silinir.')) { try { await deleteTournament(t.id); load() } catch (e) { setErr(trError(e)) } } }}>Sil</button>
-                  </div>
+        {/* TURNUVALAR */}
+        <section className="cx-sec reveal" ref={trnRef}>
+          <span className="eyebrow">Turnuvalar</span>
+          <h2 className="lead">Takımını kur, ağaçta yerini al.</h2>
+          {tourneys.length === 0 && <p className="sub">Şu an turnuva yok.</p>}
+          <div className="trn-list cx-trn">
+            {tourneys.map((t) => {
+              const st = STATUS[t.status] || { label: t.status, cls: '' }
+              return (
+                <div key={t.id} className="trn-card">
+                  <a href={'#turnuva-' + t.slug} className="trn-card-main">
+                    <div className="trn-top"><b>{t.title}</b><span className={'trn-badge ' + st.cls}>{st.label}</span></div>
+                    <p className="meta small">{t.teams}/{t.size} takım</p>
+                  </a>
+                  {club.isAdmin && (
+                    <div className="trn-admin">
+                      {t.status !== 'registration'
+                        ? <button type="button" className="link" onClick={async () => { try { await setTournamentStatus(t.id, 'registration'); load() } catch (e) { setErr(trError(e)) } }}>Kayıtları aç</button>
+                        : <button type="button" className="link" onClick={async () => { try { await setTournamentStatus(t.id, 'done'); load() } catch (e) { setErr(trError(e)) } }}>Kapat</button>}
+                      <button type="button" className="link danger" onClick={async () => { if (window.confirm('Turnuva silinsin mi? Takımlar ve fikstür silinir.')) { try { await deleteTournament(t.id); load() } catch (e) { setErr(trError(e)) } } }}>Sil</button>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+          {club.isAdmin && <NewTournament clubId={club.id} onDone={load} />}
+        </section>
+
+        {/* ÜYELER */}
+        <section className="cx-sec reveal">
+          <span className="eyebrow">Üyeler</span>
+          <h2 className="lead">Kulüp kadrosu <span className="trn-count">{members.length}</span></h2>
+          {members.length === 0 && <p className="sub">Henüz üye yok.</p>}
+          <ul className="club-members">
+            {members.map((m) => (
+              <li key={m.id}>
+                <a className="plink" href={'#kisi-' + m.id}>{m.name}</a>
+                {m.role === 'admin' && <span className="role-badge">yönetici</span>}
+                {club.isAdmin && !m.mine && (
+                  <span className="cm-actions">
+                    <button type="button" className="link" onClick={async () => { try { await clubSetRole(club.id, m.id, m.role === 'admin' ? 'member' : 'admin'); load() } catch (e) { setErr(trError(e)) } }}>{m.role === 'admin' ? 'yöneticiliği al' : 'yönetici yap'}</button>
+                    <button type="button" className="link danger" onClick={async () => { try { await clubRemoveMember(club.id, m.id); load() } catch (e) { setErr(trError(e)) } }}>çıkar</button>
+                  </span>
                 )}
-              </div>
-            )
-          })}
-        </div>
-        {club.isAdmin && <NewTournament clubId={club.id} onDone={load} />}
-      </section>
+              </li>
+            ))}
+          </ul>
+          {club.isAdmin && <AddMember clubId={club.id} onDone={load} />}
+        </section>
 
-      {/* ÜYELER */}
-      <section className="club-sec">
-        <h2>Üyeler <span className="trn-count">{members.length}</span></h2>
-        {members.length === 0 && <p className="meta">Henüz üye yok.</p>}
-        <ul className="club-members">
-          {members.map((m) => (
-            <li key={m.id}>
-              <a className="plink" href={'#kisi-' + m.id}>{m.name}</a>
-              {m.role === 'admin' && <span className="role-badge">yönetici</span>}
-              {club.isAdmin && !m.mine && (
-                <span className="cm-actions">
-                  <button type="button" className="link" onClick={async () => { try { await clubSetRole(club.id, m.id, m.role === 'admin' ? 'member' : 'admin'); load() } catch (e) { setErr(trError(e)) } }}>{m.role === 'admin' ? 'yöneticiliği al' : 'yönetici yap'}</button>
-                  <button type="button" className="link danger" onClick={async () => { try { await clubRemoveMember(club.id, m.id); load() } catch (e) { setErr(trError(e)) } }}>çıkar</button>
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-        {club.isAdmin && <AddMember clubId={club.id} onDone={load} />}
-      </section>
+        {/* İLETİŞİM */}
+        {(club.phone || club.email || club.instagram || club.address || club.mapsUrl) && (
+          <section className="cx-sec reveal">
+            <span className="eyebrow">İletişim & Konum</span>
+            <h2 className="lead">Bize ulaş.</h2>
+            <div className="ilist">
+              {club.address && <div className="it"><span className="k">Adres</span><span>{club.address}</span></div>}
+              {club.phone && <div className="it"><span className="k">Telefon</span><span><a href={'tel:' + club.phone}>{club.phone}</a></span></div>}
+              {club.instagram && <div className="it"><span className="k">Instagram</span><span><a href={'https://instagram.com/' + club.instagram} target="_blank" rel="noopener">@{club.instagram}</a></span></div>}
+              {club.email && <div className="it"><span className="k">E-posta</span><span><a href={'mailto:' + club.email}>{club.email}</a></span></div>}
+            </div>
+            {club.mapsUrl && <a className="btn primary" style={{ marginTop: 18 }} href={club.mapsUrl} target="_blank" rel="noopener">Yol tarifi al →</a>}
+          </section>
+        )}
+
+        {/* BİREKSİK ŞERİDİ */}
+        <section className="cx-sec reveal">
+          <div className="cx-be">
+            <div>
+              <span className="eyebrow light">BirEksik</span>
+              <h2>Kadron eksikse, biz tamamlarız.</h2>
+              <p>Partner ya da rakip mi arıyorsun? İlanını aç, eksik oyuncunu dakikalar içinde bul.</p>
+              <a className="btn primary" style={{ marginTop: 20 }} href="#maclar">İlan aç / maç bul →</a>
+            </div>
+            <ul className="cx-be-card">
+              <li><span className="ic">🎾</span> İlanını aç, seviyeni belirt</li>
+              <li><span className="ic">👥</span> Eksik oyuncular katılsın</li>
+              <li><span className="ic">🛡️</span> Güven Puanı ile güvenle oyna</li>
+              <li><span className="ic">📍</span> Sahada buluşun</li>
+            </ul>
+          </div>
+        </section>
+      </div>
     </div>
   )
 }
@@ -138,10 +180,10 @@ function InfoEditor({ club, onDone }) {
     setErr('')
     try { await clubUpdateInfo(club.id, f); setOpen(false); onDone() } catch (e) { setErr(trError(e)) }
   }
-  if (!open) return <section className="club-sec"><button type="button" className="link" onClick={() => { setF({ ...club }); setOpen(true) }}>⚙️ Kulüp bilgilerini düzenle</button></section>
+  if (!open) return <button type="button" className="link cx-editbtn" onClick={() => { setF({ ...club }); setOpen(true) }}>⚙️ Kulüp bilgilerini düzenle</button>
   return (
-    <section className="club-sec admin-strip">
-      <h2>Kulüp bilgileri</h2>
+    <div className="admin-strip">
+      <h3>Kulüp bilgileri</h3>
       <div className="club-edit">
         {[['name', 'Kulüp adı'], ['tagline', 'Alt başlık'], ['phone', 'Telefon'], ['email', 'E-posta'], ['instagram', 'Instagram (@ olmadan)'], ['address', 'Adres'], ['mapsUrl', 'Harita linki']].map(([k, label]) => (
           <label key={k}>{label}<input value={f[k] || ''} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></label>
@@ -153,7 +195,7 @@ function InfoEditor({ club, onDone }) {
         <button type="button" className="btn ghost" onClick={() => setOpen(false)}>Vazgeç</button>
         <button type="button" className="btn primary" onClick={save}>Kaydet</button>
       </div>
-    </section>
+    </div>
   )
 }
 
