@@ -1041,9 +1041,12 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 
 /* ================= Kulüp / Turnuva (turuncu tema) ================= */
 .club-theme {
-  --theme: light-dark(#d4610f, #ff9a4d);   /* turuncu: butonlar */
-  --pitch: light-dark(#c85f12, #ff9a4d);
+  --theme: light-dark(#d96a2e, #f0924a);   /* IUE turuncu: butonlar */
+  --pitch: light-dark(#c75f22, #f0924a);
 }
+.club-logo img { width: 120px; height: 120px; border-radius: 50%; display: block; margin: 0 auto; box-shadow: 0 6px 20px rgb(0 0 0 / .12); }
+.club-logo.sm img { width: 64px; height: 64px; }
+.club-sub { margin: 2px 0 8px !important; font-weight: 600; color: var(--theme) !important; letter-spacing: .02em; }
 .club-page { max-width: 980px; margin: 0 auto; }
 .club-hero {
   text-align: center; padding: 28px 18px; margin: 10px 0 18px; border-radius: 18px;

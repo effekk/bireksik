@@ -59,6 +59,10 @@ export default function TournamentPage({ slug, onAuth }) {
       <a href="#kulup" className="back">← Kulüp</a>
 
       <header className="club-hero sm">
+        <picture className="club-logo sm">
+          <source srcSet="/iue-padel.webp" type="image/webp" />
+          <img src="/iue-padel.png" alt="IUE Padel Club" width="64" height="64" />
+        </picture>
         <span className="trn-badge big">{STATUS[t.status] || t.status}</span>
         <h1>{t.title}</h1>
         <p>{t.club} · {teams.length}/{t.size} takım</p>

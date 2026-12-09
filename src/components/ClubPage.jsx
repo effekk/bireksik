@@ -19,8 +19,12 @@ export default function ClubPage() {
       <a href="#maclar" className="back">← BirEksik</a>
 
       <header className="club-hero">
-        <div className="club-logo" aria-hidden="true">🎾</div>
-        <h1>Padel Kulübü</h1>
+        <picture className="club-logo">
+          <source srcSet="/iue-padel.webp" type="image/webp" />
+          <img src="/iue-padel.png" alt="IUE Padel Club" width="120" height="120" />
+        </picture>
+        <h1>IUE Padel Club</h1>
+        <p className="club-sub">İzmir Ekonomi Üniversitesi</p>
         <p>Kulübün turnuvaları, fikstürleri ve eşleşmeleri burada. Takımını kur, kayıt ol, ağaçta yerini al.</p>
       </header>
 
