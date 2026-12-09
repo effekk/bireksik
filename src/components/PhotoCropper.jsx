@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 // Foto seç → sabit en-boy oranlı çerçevede sürükle + yakınlaştır → kırpıp data URL üret.
 // Masaüstü (fare) ve telefon (dokunma) için pointer olaylarıyla çalışır.
@@ -96,7 +97,7 @@ export default function PhotoCropper({ aspect = 4 / 3, outW = 1200, title = 'Fot
     } catch (e) { setErr(e.message || 'Kaydedilemedi'); setBusy(false) }
   }
 
-  return (
+  return createPortal((
     <div className="pc-overlay" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget && !busy) onCancel?.() }}>
       <div className="pc-box">
         <h3>{title}</h3>
@@ -123,5 +124,5 @@ export default function PhotoCropper({ aspect = 4 / 3, outW = 1200, title = 'Fot
         </div>
       </div>
     </div>
-  )
+  ), document.body)
 }
