@@ -1038,3 +1038,69 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 .ap-rep-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .ap-rep-detail { margin: 8px 0 0; font-style: italic; }
 .pinned-day > h2 { color: var(--pitch); }
+
+/* ================= Kulüp / Turnuva (turuncu tema) ================= */
+.club-theme {
+  --theme: light-dark(#d4610f, #ff9a4d);   /* turuncu: butonlar */
+  --pitch: light-dark(#c85f12, #ff9a4d);
+}
+.club-page { max-width: 980px; margin: 0 auto; }
+.club-hero {
+  text-align: center; padding: 28px 18px; margin: 10px 0 18px; border-radius: 18px;
+  background: radial-gradient(130% 150% at 50% 0%, light-dark(#fff1e4, #2a1a0e) 0%, var(--bg) 70%);
+  border: 1px solid light-dark(#f0d2b4, #3a2816);
+}
+.club-hero.sm { padding: 20px 16px; }
+.club-logo { font-size: 44px; line-height: 1; }
+.club-hero h1 { margin: 10px 0 6px; color: var(--theme); }
+.club-hero p { margin: 0 auto; max-width: 560px; color: var(--muted); }
+.club-sec { margin: 22px 0; }
+.club-sec > h2 { margin: 0 0 12px; }
+.trn-count { font-size: 14px; color: var(--muted); font-weight: 500; }
+
+/* turnuva kartları */
+.trn-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.trn-card { display: block; border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: var(--bg); transition: transform .15s ease; }
+.trn-card:hover { transform: translateY(-2px); }
+.trn-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.trn-badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--surface); color: var(--muted); }
+.trn-badge.open { background: light-dark(#e6f6ec, #10361f); color: light-dark(#13804a, #4cd189); }
+.trn-badge.live { background: light-dark(#fff1e4, #37240f); color: var(--theme); }
+.trn-badge.done { background: var(--surface); color: var(--muted); }
+.trn-badge.big { display: inline-block; font-size: 13px; padding: 4px 12px; }
+
+/* kayıt formu */
+.trn-reg { display: flex; flex-direction: column; gap: 12px; max-width: 460px; }
+.trn-reg label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.trn-reg input { font: inherit; }
+.trn-partner { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; }
+.trn-results { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.trn-results li { padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.trn-results li:last-child { border-bottom: 0; }
+.trn-myteam { display: flex; flex-direction: column; gap: 6px; }
+
+/* takım listesi */
+.trn-teams { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+.trn-teams li { display: flex; flex-direction: column; }
+.trn-teams li.mine b { color: var(--theme); }
+.admin-strip { border: 1px dashed var(--line); border-radius: var(--radius); padding: 16px; }
+
+/* bracket */
+.bracket { display: flex; gap: 20px; overflow-x: auto; padding: 6px 2px 14px; }
+.br-col { display: flex; flex-direction: column; justify-content: space-around; gap: 14px; min-width: 190px; }
+.br-col > h4 { margin: 0 0 4px; font-size: 13px; color: var(--muted); text-align: center; }
+.br-match { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg); }
+.br-side { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; font-size: 14px; }
+.br-side + .br-side { border-top: 1px solid var(--line); }
+.br-side.win { background: light-dark(#fff1e4, #332109); font-weight: 700; }
+.br-side.win .br-team { color: var(--theme); }
+.br-side.lose .br-team { color: var(--muted); }
+.br-team { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.br-check { color: var(--theme); font-weight: 700; }
+.br-score { text-align: center; font-size: 12px; color: var(--muted); padding: 4px; border-top: 1px dashed var(--line); }
+.br-setbtn { display: block; width: 100%; text-align: center; padding: 7px; border-top: 1px dashed var(--line); }
+.br-edit { padding: 8px; display: flex; flex-direction: column; gap: 8px; border-top: 1px dashed var(--line); }
+.br-edit input { font: inherit; }
+.br-edit-btns { display: flex; flex-direction: column; gap: 6px; }
+.btn.sm { padding: 7px 10px; font-size: 13px; }
+.trn-link { color: var(--theme, #d4610f); }

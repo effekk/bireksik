@@ -9,12 +9,16 @@ import MatchDetail from './MatchDetail.jsx'
 import Legal from './Legal.jsx'
 import Login from './Login.jsx'
 import RafflePage from './RafflePage.jsx'
+import ClubPage from './ClubPage.jsx'
+import TournamentPage from './TournamentPage.jsx'
 
 // Üye olmadan girilebilecek sayfalar: karşılama + maç listesi, maç detayı, yasal metinler.
 // Diğer sayfalara (maç aç, profil, kişiler, teklifler) basınca üyeliğe yönlendiririz.
 function readGuestHash() {
   const h = window.location.hash.replace('#', '')
   if (h.startsWith('mac-')) return { page: 'detail', id: h.slice(4) }
+  if (h.startsWith('turnuva-')) return { page: 'turnuva', slug: h.slice(8) }
+  if (h === 'kulup') return { page: 'kulup' }
   if (h === 'cekilis') return { page: 'cekilis' }
   if (['gizlilik', 'kvkk', 'kosullar'].includes(h)) return { page: 'legal', which: h }
   if (['olustur', 'profil', 'kisiler', 'teklifler'].includes(h) || h.startsWith('takdir-')) return { page: 'gated' }
@@ -128,6 +132,10 @@ function GuestApp({ onAuth }) {
     )
   } else if (route.page === 'cekilis') {
     body = <main className="wrap page" key="cekilis"><RafflePage guest onAuth={onAuth} /></main>
+  } else if (route.page === 'kulup') {
+    body = <main className="wrap page" key="kulup"><ClubPage /></main>
+  } else if (route.page === 'turnuva') {
+    body = <main className="wrap page" key={'t' + route.slug}><TournamentPage slug={route.slug} onAuth={onAuth} /></main>
   } else if (route.page === 'legal') {
     body = <main className="wrap page" key={route.which}><Legal page={route.which} /></main>
   } else {

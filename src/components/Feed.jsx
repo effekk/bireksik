@@ -73,6 +73,7 @@ export default function Feed({ matches, pastMatches = [], pendingApprovals = [],
       </div>
 
       <a href="#anilar" className="gal-link">📸 Bu Haftanın Maçları — Sahadan Kareler →</a>
+      <a href="#kulup" className="gal-link trn-link">🏆 Kulüp Turnuvaları — Takımını kur →</a>
 
       {days.length === 0 && pinned.length === 0 && (
         <div className="empty-state">

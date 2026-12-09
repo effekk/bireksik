@@ -617,3 +617,40 @@ export async function adminSourceCounts() {
   if (error) throw error
   return (data || []).map((r) => ({ source: r.source, members: r.members }))
 }
+
+// ============ Turnuvalar ============
+export async function tournamentsList() {
+  const { data, error } = await supabase.rpc('tournaments_list')
+  if (error) throw error
+  return (data || []).map((t) => ({ id: t.id, slug: t.slug, club: t.club, title: t.title, status: t.status, teams: t.teams, size: t.size }))
+}
+export async function tournamentBySlug(slug) {
+  const { data, error } = await supabase.rpc('tournament_by_slug', { p_slug: slug })
+  if (error) throw error
+  const t = (data || [])[0]
+  if (!t) return null
+  return { id: t.id, slug: t.slug, club: t.club, title: t.title, sport: t.sport, size: t.size, status: t.status, teams: t.teams, isAdmin: t.is_admin }
+}
+export async function tournamentTeams(tid) {
+  const { data, error } = await supabase.rpc('tournament_teams_list', { p_tid: tid })
+  if (error) throw error
+  return (data || []).map((r) => ({ id: r.id, name: r.name, captain: r.captain_name, partner: r.partner_name, seed: r.seed, mine: r.mine }))
+}
+export async function tournamentBracket(tid) {
+  const { data, error } = await supabase.rpc('tournament_bracket', { p_tid: tid })
+  if (error) throw error
+  return (data || []).map((m) => ({
+    id: m.id, round: m.round, slot: m.slot,
+    teamA: m.team_a, teamAName: m.team_a_name, teamB: m.team_b, teamBName: m.team_b_name,
+    winner: m.winner, score: m.score,
+  }))
+}
+export async function registerTeam(tid, name, partnerId) {
+  const { data, error } = await supabase.rpc('register_team', { p_tid: tid, p_name: name, p_partner: partnerId })
+  if (error) throw error
+  return data
+}
+export const withdrawTeam = (tid) => rpc('withdraw_team', { p_tid: tid })
+export const generateBracket = (tid) => rpc('generate_bracket', { p_tid: tid })
+export const setMatchResult = (matchId, winnerId, score) => rpc('set_match_result', { p_match: matchId, p_winner: winnerId, p_score: score || null })
+export const addTournamentAdmin = (tid, userId) => rpc('admin_add_tournament_admin', { p_tid: tid, p_user: userId })

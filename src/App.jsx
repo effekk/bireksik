@@ -21,6 +21,8 @@ import Feedback from './components/Feedback.jsx'
 import GuestGate from './components/Guest.jsx'
 import Welcome from './components/Welcome.jsx'
 import AdminPage from './components/AdminPage.jsx'
+import ClubPage from './components/ClubPage.jsx'
+import TournamentPage from './components/TournamentPage.jsx'
 import { PhotoContext } from './components/Avatar.jsx'
 import { supabase, trError } from './lib/supabase.js'
 import { trackMatchCreated, trackMatchJoined, getSource } from './lib/pixel.js'
@@ -31,7 +33,8 @@ function readRoute() {
   if (h.startsWith('mac-')) return { page: 'detail', id: h.slice(4) }
   if (h.startsWith('takdir-')) return { page: 'kudos', id: h.slice(7) }
   if (h.startsWith('kisi-')) return { page: 'person', id: h.slice(5) }
-  if (['olustur', 'profil', 'kisiler', 'teklifler', 'gizlilik', 'kvkk', 'kosullar', 'anilar', 'cekilis', 'admin-cekilis', 'admin'].includes(h)) return { page: h }
+  if (h.startsWith('turnuva-')) return { page: 'turnuva', slug: h.slice(8) }
+  if (['olustur', 'profil', 'kisiler', 'teklifler', 'gizlilik', 'kvkk', 'kosullar', 'anilar', 'cekilis', 'admin-cekilis', 'admin', 'kulup'].includes(h)) return { page: h }
   return { page: 'maclar' }
 }
 
@@ -369,6 +372,8 @@ function MainApp({ profile, setProfile, email }) {
   else if (route.page === 'cekilis') body = <RafflePage />
   else if (route.page === 'admin-cekilis') body = <AdminRaffle />
   else if (route.page === 'admin') body = <AdminPage />
+  else if (route.page === 'kulup') body = <ClubPage />
+  else if (route.page === 'turnuva') body = <TournamentPage key={route.slug} slug={route.slug} />
   else if (['gizlilik', 'kvkk', 'kosullar'].includes(route.page)) body = <Legal page={route.page} />
   else body = <Feed matches={matches} pastMatches={pastMatches} pendingApprovals={pendingApprovals} onToggle={toggleJoin} pending={pending} reminders={reminders} onConfirm={confirmComing} onShare={setShareId} mySports={prefs.sports} />
 
