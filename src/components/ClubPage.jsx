@@ -344,36 +344,41 @@ function AddMember({ clubId, onDone }) {
 }
 
 // Anlar şeridi — yatay kaydırılır; merkeze gelen foto smooth büyür (coverflow).
+// Performans: her karede getBoundingClientRect yerine offsetLeft/scrollLeft (reflow yok),
+// transform'da CSS transition yok (rAF sürüyor), fotolar decoding=async ile peşin çözülür.
 function MomentsStrip({ photos, admin, onDelete }) {
   const ref = useRef(null)
   useEffect(() => {
     const el = ref.current; if (!el) return
-    let raf
-    const update = () => {
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => {
-        const r = el.getBoundingClientRect()
-        const cx = r.left + r.width / 2
-        el.querySelectorAll('.moment').forEach((it) => {
-          const ir = it.getBoundingClientRect()
-          const d = Math.abs(cx - (ir.left + ir.width / 2))
-          const t = Math.max(0, 1 - d / (r.width / 2))   // 1 merkezde → 0 kenarda
-          it.style.transform = `scale(${(1 + 0.34 * t).toFixed(3)})`
-          it.style.opacity = (0.5 + 0.5 * t).toFixed(3)
-          it.style.zIndex = String(Math.round(t * 10))
-        })
-      })
+    const items = Array.from(el.querySelectorAll('.moment'))
+    let raf = 0
+    let W = el.clientWidth
+    let centers = items.map((it) => it.offsetLeft + it.offsetWidth / 2) // track'e göre, sabit
+    const measure = () => { W = el.clientWidth; centers = items.map((it) => it.offsetLeft + it.offsetWidth / 2) }
+    const render = () => {
+      raf = 0
+      const mid = el.scrollLeft + W / 2
+      const half = W / 2
+      for (let i = 0; i < items.length; i++) {
+        const t = Math.max(0, 1 - Math.abs(mid - centers[i]) / half) // 1 merkezde → 0 kenarda
+        const st = items[i].style
+        st.transform = `scale(${(1 + 0.34 * t).toFixed(3)})`
+        st.opacity = (0.5 + 0.5 * t).toFixed(3)
+        st.zIndex = t > 0.5 ? '2' : '1'
+      }
     }
-    update()
-    el.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    return () => { el.removeEventListener('scroll', update); window.removeEventListener('resize', update); cancelAnimationFrame(raf) }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(render) }
+    const onResize = () => { measure(); render() }
+    measure(); render()
+    el.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onResize)
+    return () => { el.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); if (raf) cancelAnimationFrame(raf) }
   }, [photos])
   return (
     <div className="moments" ref={ref}>
       {photos.map((p) => (
         <div key={p.id} className="moment">
-          <img src={p.url} alt={p.caption || ''} loading="lazy" draggable="false" />
+          <img src={p.url} alt={p.caption || ''} decoding="async" draggable="false" />
           {admin && <button type="button" className="media-del" onClick={() => { if (window.confirm('Bu foto silinsin mi?')) onDelete(p.id) }}>Sil</button>}
         </div>
       ))}
