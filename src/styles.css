@@ -1133,6 +1133,7 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 .new-trn h3, .add-member h3 { font-size: 14px; margin: 0 0 8px; }
 .new-trn-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .new-trn-row input { flex: 1; min-width: 160px; font: inherit; }
+.new-trn-row select { font: inherit; min-width: 128px; padding: 10px 36px 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background-color: var(--bg); }
 .add-member { margin-top: 14px; }
 .add-member input { font: inherit; width: 100%; max-width: 360px; }
 .trn-card-main { display: block; }
@@ -1143,11 +1144,13 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 .clubx-back { display: inline-block; margin: 12px 0; color: var(--muted); }
 .cx-hero {
   position: relative; width: 100vw; margin-left: calc(50% - 50vw); color: #fff; text-align: center;
-  background: linear-gradient(135deg, #e07a30 0%, #d96a2e 45%, #b5531c 100%);
-  padding: clamp(40px, 8vw, 90px) 0; overflow: hidden;
+  background:
+    linear-gradient(135deg, rgba(224,122,48,.92) 0%, rgba(217,106,46,.90) 45%, rgba(170,76,24,.95) 100%),
+    url('https://images.unsplash.com/photo-1658491830143-72808ca237e3?auto=format&fit=crop&w=1600&q=70') center/cover no-repeat;
+  padding: clamp(44px, 8vw, 92px) 0; overflow: hidden;
 }
 .cx-hero-inner { max-width: 720px; margin: 0 auto; padding: 0 24px; }
-.cx-logo { width: 104px; height: 104px; border-radius: 50%; margin: 0 auto 18px; background: #fff; box-shadow: 0 10px 30px rgb(0 0 0 / .25); }
+.cx-logo { width: 108px; height: 108px; border-radius: 50%; margin: 0 auto 10px; background: #fff; box-shadow: 0 10px 30px rgb(0 0 0 / .3); }
 .cx-kicker { display: inline-block; background: rgb(255 255 255 / .18); border: 1px solid rgb(255 255 255 / .3); padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; }
 .cx-hero h1 { font-size: clamp(32px, 6vw, 58px); font-weight: 800; letter-spacing: -.02em; margin: 16px 0 0; color: #fff; }
 .cx-sub { font-size: clamp(16px, 2.2vw, 20px); margin-top: 12px; color: rgb(255 255 255 / .92); }

@@ -14,6 +14,38 @@ const STATUS = {
 }
 const DEFAULT_SLUG = 'iue-padel'
 
+function useInView(threshold = 0.3) {
+  const ref = useRef(null)
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || seen) return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect() } }, { threshold })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [seen, threshold])
+  return [ref, seen]
+}
+
+// Görününce 0'dan değere sayan rakam
+function CountNum({ value }) {
+  const [ref, seen] = useInView(0.4)
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    if (!seen) return
+    let raf
+    const start = performance.now(); const dur = 900
+    const tick = (t) => {
+      const p = Math.min(1, (t - start) / dur)
+      setN(Math.round(value * (1 - Math.pow(1 - p, 3))))
+      if (p < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [seen, value])
+  return <b ref={ref}>{n}</b>
+}
+
 export default function ClubPage({ slug, onAuth }) {
   const guest = useGuest()
   const s = slug || DEFAULT_SLUG
@@ -76,8 +108,8 @@ export default function ClubPage({ slug, onAuth }) {
           <h2 className="lead">{club.tagline || 'Sahada buluşan topluluk.'}</h2>
           {club.about && <p className="sub">{club.about}</p>}
           <div className="cx-stats">
-            <div className="cx-stat"><b>{tourneys.length}</b><span>turnuva</span></div>
-            <div className="cx-stat"><b>{members.length}</b><span>üye</span></div>
+            <div className="cx-stat"><CountNum value={tourneys.length} /><span>turnuva</span></div>
+            <div className="cx-stat"><CountNum value={members.length} /><span>üye</span></div>
             <div className="cx-stat"><b>Padel</b><span>branş</span></div>
             <div className="cx-stat"><b>BirEksik</b><span>iş birliği</span></div>
           </div>
@@ -87,7 +119,7 @@ export default function ClubPage({ slug, onAuth }) {
         {/* TURNUVALAR */}
         <section className="cx-sec reveal" ref={trnRef}>
           <span className="eyebrow">Turnuvalar</span>
-          <h2 className="lead">Takımını kur, ağaçta yerini al.</h2>
+          <h2 className="lead">Takımını kur, fikstürde yerini al.</h2>
           {tourneys.length === 0 && <p className="sub">Şu an turnuva yok.</p>}
           <div className="trn-list cx-trn">
             {tourneys.map((t) => {
@@ -116,8 +148,9 @@ export default function ClubPage({ slug, onAuth }) {
         {/* ÜYELER */}
         <section className="cx-sec reveal">
           <span className="eyebrow">Üyeler</span>
-          <h2 className="lead">Kulüp kadrosu <span className="trn-count">{members.length}</span></h2>
-          {members.length === 0 && <p className="sub">Henüz üye yok.</p>}
+          <h2 className="lead">BirEksik'teki kadro <span className="trn-count">{members.length}</span></h2>
+          <p className="sub">Kulübün BirEksik'e üye olan oyuncuları. Her üye burada olmak zorunda değil.</p>
+          {members.length === 0 && <p className="meta small">Henüz BirEksik'e üye olan oyuncu eklenmedi.</p>}
           <ul className="club-members">
             {members.map((m) => (
               <li key={m.id}>
