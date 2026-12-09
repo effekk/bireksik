@@ -362,7 +362,8 @@ function MomentsStrip({ photos, admin, onDelete }) {
       for (let i = 0; i < items.length; i++) {
         const t = Math.max(0, 1 - Math.abs(mid - centers[i]) / half) // 1 merkezde → 0 kenarda
         const st = items[i].style
-        st.transform = `scale(${(1 + 0.34 * t).toFixed(3)})`
+        // Merkez hafif büyür (1.06), kenardakiler küçülüp geri çekilir (0.82) → çakışma olmaz.
+        st.transform = `scale(${(0.82 + 0.24 * t).toFixed(3)})`
         st.opacity = (0.5 + 0.5 * t).toFixed(3)
         st.zIndex = t > 0.5 ? '2' : '1'
       }
