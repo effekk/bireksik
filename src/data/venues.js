@@ -82,3 +82,25 @@ export const VENUE_ILCE = (() => {
   }
   return m
 })()
+
+// Haritada net POI'si olmayan park/sahil/jenerik sahalar için yaklaşık koordinat
+// (OpenStreetMap'ten mahalle/park merkezleri). Buradakiler için pin doğrudan koordinata düşer;
+// listede olmayanlar saha adı + ilçe ile aranır.
+export const VENUE_COORDS = {
+  // Sahil / park basket-voleybol
+  'Göztepe Sahili Basketbol Sahaları': { lat: 38.3973, lng: 27.0919 },
+  'Göztepe Sahili Tenis Kortu': { lat: 38.3973, lng: 27.0919 },
+  'Bostanlı Sahili Basketbol Sahaları': { lat: 38.4570, lng: 27.0984 },
+  'Bostanlı Rekreasyon Alanı Tenis Kortları': { lat: 38.4570, lng: 27.0984 },
+  'Bostanlı Rekreasyon Alanı': { lat: 38.4570, lng: 27.0984 },
+  'Manavkuyu Basketbol Sahası': { lat: 38.4623, lng: 27.1909 },
+  'İnciraltı Plaj Voleybol Alanı': { lat: 38.4087, lng: 27.0352 },
+  'İnciraltı Spor Tesisleri Voleybol Alanı': { lat: 38.4087, lng: 27.0352 },
+  'İnciraltı Spor Tesisleri Tenis Kortları': { lat: 38.4087, lng: 27.0352 },
+  'İnciraltı Spor Tesisleri Basketbol Alanı': { lat: 38.4087, lng: 27.0352 },
+  'Aşık Veysel Rekreasyon Alanı Basketbol Sahaları': { lat: 38.4673, lng: 27.2100 },
+  'Aşık Veysel Rekreasyon Alanı Voleybol Sahası': { lat: 38.4673, lng: 27.2100 },
+}
+export function venueCoords(place) {
+  return VENUE_COORDS[place] || null
+}

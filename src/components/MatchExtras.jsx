@@ -4,13 +4,15 @@ import { ME } from '../data/mock.js'
 import { fetchMatchWeather, describe } from '../lib/weather.js'
 import { googleCalUrl, downloadIcs } from '../lib/calendar.js'
 import { loadMatchMessages, sendMatchMessage, subscribeMatchMessages } from '../lib/api.js'
-import { venueIlce } from '../data/venues.js'
+import { venueIlce, venueCoords } from '../data/venues.js'
 
 // ---------- Konum + yol tarifi ----------
 function LocationCard({ match }) {
   if (!match.place) return null
   const ilce = venueIlce(match.place)
-  const q = encodeURIComponent(`${match.place}${ilce ? ', ' + ilce : ''}, İzmir`)
+  const coords = venueCoords(match.place)
+  // Koordinat varsa pin tam oraya; yoksa saha adı + ilçe + İzmir ile ara.
+  const q = encodeURIComponent(coords ? `${coords.lat},${coords.lng}` : `${match.place}${ilce ? ', ' + ilce : ''}, İzmir`)
   const kosu = match.sport === 'kosu'
   return (
     <section className="mx">
