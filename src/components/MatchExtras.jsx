@@ -4,11 +4,13 @@ import { ME } from '../data/mock.js'
 import { fetchMatchWeather, describe } from '../lib/weather.js'
 import { googleCalUrl, downloadIcs } from '../lib/calendar.js'
 import { loadMatchMessages, sendMatchMessage, subscribeMatchMessages } from '../lib/api.js'
+import { venueIlce } from '../data/venues.js'
 
 // ---------- Konum + yol tarifi ----------
 function LocationCard({ match }) {
   if (!match.place) return null
-  const q = encodeURIComponent(`${match.place}, İzmir`)
+  const ilce = venueIlce(match.place)
+  const q = encodeURIComponent(`${match.place}${ilce ? ', ' + ilce : ''}, İzmir`)
   const kosu = match.sport === 'kosu'
   return (
     <section className="mx">
@@ -22,7 +24,7 @@ function LocationCard({ match }) {
         </div>
         <div className="mx-row static">
           <div className="mx-ic" style={{ background: 'var(--theme)' }}>📍</div>
-          <div className="mx-tx"><b>{match.place}</b><span>İzmir</span></div>
+          <div className="mx-tx"><b>{match.place}</b><span>{ilce ? ilce + ' · İzmir' : 'İzmir'}</span></div>
         </div>
         <div className="mx-mapfoot">
           <a className="mx-btn primary" href={`https://www.google.com/maps/dir/?api=1&destination=${q}`} target="_blank" rel="noopener noreferrer">🧭 Yol tarifi al</a>

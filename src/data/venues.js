@@ -3,6 +3,11 @@
 // yer seçicideki "kendim yazayım" seçeneğiyle elle eklenebilir.
 // Kampüse yakın ilçeler üstte.
 
+// Saha adı → ilçe (harita sorgusunu ilçeyle güçlendirmek için). Aşağıda VENUES'tan türetilir.
+export function venueIlce(place) {
+  return VENUE_ILCE[place] || null
+}
+
 export const VENUES = {
   padel: [
     { ilce: 'Konak', items: ['Swiss Padel (Swissôtel, Alsancak)'] },
@@ -66,3 +71,14 @@ export const VENUES = {
     { ilce: 'Urla', items: ['Kemal Reis Mahallesi Açık Basketbol Sahası'] },
   ],
 }
+
+// Saha adı → ilçe eşlemesi (tüm sporlardan). Aynı ad birden çok ilçede ise ilk eşleşme.
+export const VENUE_ILCE = (() => {
+  const m = {}
+  for (const list of Object.values(VENUES)) {
+    for (const g of list) {
+      for (const it of g.items) if (!(it in m)) m[it] = g.ilce
+    }
+  }
+  return m
+})()
