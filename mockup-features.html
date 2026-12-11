@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>BirEksik · Yeni bölümler (taslak)</title>
+<style>
+  :root{
+    --bg:#f2f2f7;            /* iOS gruplu arka plan */
+    --card:#ffffff;
+    --ink:#1c1c1e;
+    --muted:#8a8a8e;
+    --hair:#e6e6eb;
+    --blue:#2457c5;          /* padel teması / aksiyon */
+    --blue-soft:#eaf0fb;
+    --green:#0e6b43;         /* BirEksik yeşili */
+    --green-soft:#e7f1ec;
+    --ball:#e4f24b;
+    --radius:18px;
+    --shadow:0 1px 2px rgb(0 0 0 / .05), 0 8px 24px rgb(0 0 0 / .06);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Inter",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:
+      radial-gradient(1200px 600px at 50% -10%, #dfe9e2 0%, #eceef1 45%, #e7e9ee 100%);
+      min-height:100vh;color:var(--ink);
+      display:flex;flex-direction:column;align-items:center;padding:28px 14px 60px;}
+  .caption{max-width:420px;text-align:center;color:#56606a;font-size:13.5px;line-height:1.5;margin:0 0 18px;}
+  .caption b{color:#2a3a31}
+
+  /* Telefon ekranı */
+  .phone{width:100%;max-width:400px;background:var(--bg);border-radius:40px;overflow:hidden;
+    box-shadow:0 30px 80px rgb(20 30 25 / .28), 0 0 0 10px #10171380, 0 0 0 11px #0000001a;
+    position:relative;}
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:12px 24px 6px;
+    font-size:14px;font-weight:600;color:#1c1c1e;}
+  .statusbar .r{display:flex;gap:6px;align-items:center;font-size:12.5px}
+  .navbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%, transparent);
+    backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+    padding:8px 14px;border-bottom:.5px solid var(--hair);}
+  .navbar .back{display:inline-flex;align-items:center;gap:3px;color:var(--blue);font-size:17px;font-weight:500;cursor:pointer;justify-self:start}
+  .navbar .title{font-size:17px;font-weight:700}
+  .navbar .share{justify-self:end;color:var(--blue);font-size:19px;cursor:pointer}
+
+  .scroll{overflow-y:auto;max-height:760px;padding:10px 16px 28px;}
+  .scroll::-webkit-scrollbar{display:none}
+
+  /* Gruplu bölüm başlığı (iOS) */
+  .seclabel{font-size:12.5px;font-weight:600;letter-spacing:.04em;color:var(--muted);
+    text-transform:uppercase;margin:22px 8px 8px;}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+
+  /* Maç özeti */
+  .hero{padding:18px 18px 16px;}
+  .hero .chips{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;
+    padding:6px 11px;border-radius:999px;background:var(--blue-soft);color:var(--blue);}
+  .pill.g{background:var(--green-soft);color:var(--green)}
+  .pill.live{background:#ffeaea;color:#c4362c}
+  .hero h1{margin:4px 0 2px;font-size:26px;font-weight:800;letter-spacing:-.01em}
+  .hero .sub{color:var(--muted);font-size:15px;margin:0 0 14px}
+  .roster{display:flex;align-items:center;gap:0;margin-top:4px}
+  .ava{width:38px;height:38px;border-radius:50%;border:2.5px solid #fff;margin-left:-10px;
+    display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:14px;box-shadow:0 1px 3px rgb(0 0 0 /.15)}
+  .ava:first-child{margin-left:0}
+  .ava.empty{background:#eceef1;color:#b3b9bf;border-style:dashed;border-color:#cfd4d9}
+  .roster .cnt{margin-left:12px;color:var(--muted);font-size:14px;font-weight:600}
+  .cta{display:block;width:100%;margin-top:16px;border:0;border-radius:14px;padding:14px;
+    background:var(--green);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+
+  /* satır (iOS list row) */
+  .row{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+  .row + .row{border-top:.5px solid var(--hair)}
+  .row .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none;color:#fff}
+  .row .tx{flex:1;min-width:0}
+  .row .tx b{display:block;font-size:16px;font-weight:600}
+  .row .tx span{display:block;font-size:13.5px;color:var(--muted);margin-top:1px}
+  .row .chev{color:#c3c7cc;font-size:18px}
+
+  /* KONUM: harita */
+  .map{position:relative;height:150px;background:
+      linear-gradient(0deg,#e9efe9,#eef2f1);overflow:hidden}
+  .map svg{position:absolute;inset:0;width:100%;height:100%}
+  .map .pin{position:absolute;left:50%;top:46%;transform:translate(-50%,-100%);font-size:34px;filter:drop-shadow(0 4px 6px rgb(0 0 0 /.3))}
+  .map .badge{position:absolute;left:12px;bottom:12px;background:#fff;border-radius:10px;
+    padding:7px 11px;font-size:12.5px;font-weight:600;box-shadow:0 2px 8px rgb(0 0 0 /.15);display:flex;gap:7px;align-items:center}
+  .mapfoot{display:flex;gap:10px;padding:14px 16px}
+  .btnline{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    padding:12px;border-radius:12px;font-size:15px;font-weight:650;cursor:pointer;border:0;text-decoration:none}
+  .btnline.primary{background:var(--blue);color:#fff}
+  .btnline.ghost{background:var(--blue-soft);color:var(--blue)}
+
+  /* HAVA */
+  .wx-top{display:flex;align-items:center;gap:14px;padding:16px 16px 12px}
+  .wx-top .big{font-size:40px;line-height:1}
+  .wx-top .t b{font-size:22px;font-weight:800}
+  .wx-top .t span{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+  .wx-note{margin-left:auto;text-align:right;font-size:12.5px;font-weight:600;color:var(--green);
+    background:var(--green-soft);padding:6px 10px;border-radius:999px}
+  .wx-hours{display:flex;gap:6px;padding:4px 10px 16px;overflow-x:auto}
+  .wx-hours::-webkit-scrollbar{display:none}
+  .wx-h{flex:1;min-width:58px;text-align:center;padding:10px 4px;border-radius:14px}
+  .wx-h.now{background:var(--blue-soft)}
+  .wx-h .hh{font-size:12.5px;color:var(--muted);font-weight:600}
+  .wx-h.now .hh{color:var(--blue)}
+  .wx-h .em{font-size:20px;margin:6px 0 4px}
+  .wx-h .dg{font-size:15px;font-weight:700}
+
+  /* SOHBET */
+  .chat{padding:12px 14px 6px;display:flex;flex-direction:column;gap:3px;max-height:320px;overflow-y:auto}
+  .chat::-webkit-scrollbar{display:none}
+  .msg{max-width:78%;padding:9px 13px;border-radius:19px;font-size:15px;line-height:1.35;position:relative;margin-top:7px}
+  .msg .who{font-size:11.5px;font-weight:700;color:var(--green);margin-bottom:2px}
+  .msg.them{align-self:flex-start;background:#e9e9eb;color:#1c1c1e;border-bottom-left-radius:6px}
+  .msg.me{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:6px}
+  .msg .tm{font-size:10.5px;opacity:.6;margin-top:3px;text-align:right}
+  .daydiv{align-self:center;color:var(--muted);font-size:12px;font-weight:600;margin:8px 0 2px}
+  .composer{display:flex;gap:9px;align-items:center;padding:10px 14px 14px;border-top:.5px solid var(--hair)}
+  .composer input{flex:1;border:.5px solid var(--hair);background:#f7f7f9;border-radius:999px;
+    padding:11px 15px;font-size:15px;outline:none}
+  .composer input:focus{border-color:var(--blue)}
+  .send{width:38px;height:38px;border-radius:50%;border:0;background:var(--green);color:#fff;font-size:18px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}
+  .send:disabled{background:#cdd2d7}
+
+  /* Takvim alt tabakası (iOS action sheet) */
+  .sheet-wrap{position:absolute;inset:0;z-index:50;display:none}
+  .sheet-wrap.on{display:block}
+  .sheet-bg{position:absolute;inset:0;background:rgb(0 0 0 /.35);animation:fade .2s ease}
+  .sheet{position:absolute;left:8px;right:8px;bottom:8px;animation:up .28s cubic-bezier(.2,.9,.3,1)}
+  .sheet .grp{background:#f7f7f8ee;backdrop-filter:blur(20px);border-radius:16px;overflow:hidden;margin-bottom:8px}
+  .sheet .shead{text-align:center;padding:14px;font-size:12.5px;color:var(--muted)}
+  .sheet .opt{display:flex;align-items:center;justify-content:center;gap:9px;padding:16px;font-size:18px;color:var(--blue);
+    border-top:.5px solid #0000000f;cursor:pointer;font-weight:500}
+  .sheet .cancel{background:#fff;border-radius:16px;padding:16px;text-align:center;font-size:18px;font-weight:700;color:var(--blue);cursor:pointer}
+  @keyframes up{from{transform:translateY(110%)}to{transform:translateY(0)}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .toast{position:absolute;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:#1c1c1ee6;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;
+    opacity:0;transition:.3s;z-index:60;pointer-events:none}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+  <p class="caption"><b>BirEksik · taslak</b> — maç detayına eklenecek 4 yeni bölüm (konum + yol tarifi, maç günü hava durumu, takvime ekle, maç içi sohbet). iOS tarzı. Butonlar deneme amaçlı çalışıyor.</p>
+
+  <div class="phone">
+    <div class="statusbar">
+      <span>19:46</span>
+      <span class="r">BirEksik &nbsp; ●●● &nbsp; 5G &nbsp; 🔋</span>
+    </div>
+    <div class="navbar">
+      <span class="back">‹ Maçlar</span>
+      <span class="title">Maç</span>
+      <span class="share">􀈂</span>
+    </div>
+
+    <div class="scroll" id="scroll">
+      <!-- MAÇ ÖZETİ -->
+      <div class="card hero">
+        <div class="chips">
+          <span class="pill">🎾 Padel</span>
+          <span class="pill g">Bugün · 20:00</span>
+          <span class="pill live">2 kişi aranıyor</span>
+        </div>
+        <h1>Akşam padeli</h1>
+        <p class="sub">Mia Padel Kort · Bornova · Orta seviye</p>
+        <div class="roster">
+          <div class="ava" style="background:#2457c5">EK</div>
+          <div class="ava" style="background:#0e8f84">KY</div>
+          <div class="ava empty">+</div>
+          <div class="ava empty">+</div>
+          <span class="cnt">2/4 dolu</span>
+        </div>
+        <button class="cta">Maça katıl</button>
+      </div>
+
+      <!-- KONUM -->
+      <div class="seclabel">Konum</div>
+      <div class="card">
+        <div class="map">
+          <svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="400" height="150" fill="#e8efe9"/>
+            <rect x="30" y="20" width="90" height="46" rx="4" fill="#dde6de"/>
+            <rect x="250" y="12" width="120" height="40" rx="4" fill="#dde6de"/>
+            <rect x="285" y="92" width="95" height="52" rx="4" fill="#dde6de"/>
+            <rect x="24" y="96" width="80" height="48" rx="4" fill="#cfe6d4"/>
+            <!-- yollar -->
+            <path d="M0 78 H400" stroke="#ffffff" stroke-width="12"/>
+            <path d="M0 80 H400" stroke="#f0d9a8" stroke-width="3"/>
+            <path d="M150 0 V150" stroke="#ffffff" stroke-width="10"/>
+            <path d="M215 0 V150" stroke="#ffffff" stroke-width="7"/>
+          </svg>
+          <div class="pin">📍</div>
+          <div class="badge">🎾 Mia Padel Kort</div>
+        </div>
+        <div class="row" style="cursor:default">
+          <div class="ic" style="background:var(--blue)">📍</div>
+          <div class="tx"><b>Mia Padel Kort</b><span>Kazımdirik Mah. · Bornova / İzmir · ~3,2 km</span></div>
+        </div>
+        <div class="mapfoot">
+          <a class="btnline primary" href="https://maps.google.com/?q=Mia+Padel+Bornova" target="_blank" rel="noopener">🧭 Yol tarifi al</a>
+          <a class="btnline ghost" href="https://maps.google.com/?q=Mia+Padel+Bornova" target="_blank" rel="noopener">Haritada aç</a>
+        </div>
+      </div>
+
+      <!-- HAVA DURUMU -->
+      <div class="seclabel">Maç günü hava durumu</div>
+      <div class="card">
+        <div class="wx-top">
+          <div class="big">⛅️</div>
+          <div class="t"><b>14°</b><span>Parçalı bulutlu · maç saatinde</span></div>
+          <div class="wx-note">Yağış yok</div>
+        </div>
+        <div class="wx-hours">
+          <div class="wx-h"><div class="hh">18:00</div><div class="em">🌤️</div><div class="dg">16°</div></div>
+          <div class="wx-h"><div class="hh">19:00</div><div class="em">⛅️</div><div class="dg">15°</div></div>
+          <div class="wx-h now"><div class="hh">20:00</div><div class="em">☁️</div><div class="dg">14°</div></div>
+          <div class="wx-h"><div class="hh">21:00</div><div class="em">🌙</div><div class="dg">13°</div></div>
+          <div class="wx-h"><div class="hh">22:00</div><div class="em">🌙</div><div class="dg">12°</div></div>
+        </div>
+      </div>
+
+      <!-- TAKVİME EKLE -->
+      <div class="seclabel">Hatırlatma</div>
+      <div class="card">
+        <div class="row" id="calRow">
+          <div class="ic" style="background:#d9602a">􀉉</div>
+          <div class="tx"><b>Takvime ekle</b><span>20:00 maçı + otomatik hatırlatıcı</span></div>
+          <span class="chev">›</span>
+        </div>
+      </div>
+
+      <!-- SOHBET -->
+      <div class="seclabel">Maç sohbeti</div>
+      <div class="card">
+        <div class="chat" id="chat">
+          <div class="daydiv">Bugün</div>
+          <div class="msg them"><div class="who">Kerem</div>Topları ben getiriyorum, dert etmeyin 🎾<div class="tm">19:20</div></div>
+          <div class="msg me">Süper, ben 5 dk erken orada olurum<div class="tm">19:22</div></div>
+          <div class="msg them"><div class="who">Kerem</div>Bir kişi daha ayarlıyorum, neredeyse tamam<div class="tm">19:31</div></div>
+        </div>
+        <div class="composer">
+          <input id="msg" placeholder="Mesaj yaz…" autocomplete="off" />
+          <button class="send" id="sendBtn" aria-label="Gönder">↑</button>
+        </div>
+      </div>
+
+      <div style="height:10px"></div>
+    </div>
+
+    <!-- Takvim action sheet -->
+    <div class="sheet-wrap" id="sheet">
+      <div class="sheet-bg" data-close></div>
+      <div class="sheet">
+        <div class="grp">
+          <div class="shead">“Akşam padeli” · Bugün 20:00 · Mia Padel Kort</div>
+          <div class="opt" data-cal> Apple Takvim</div>
+          <div class="opt" data-cal>📅 Google Takvim</div>
+          <div class="opt" data-cal>📥 .ics indir (Outlook vb.)</div>
+        </div>
+        <div class="cancel" data-close>Vazgeç</div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast">Eklendi ✓</div>
+  </div>
+
+<script>
+  // Takvim alt tabakası
+  const sheet = document.getElementById('sheet');
+  document.getElementById('calRow').addEventListener('click', () => sheet.classList.add('on'));
+  sheet.addEventListener('click', (e) => {
+    if (e.target.hasAttribute('data-close')) sheet.classList.remove('on');
+    if (e.target.hasAttribute('data-cal')) { sheet.classList.remove('on'); toast('Takvime eklendi ✓'); }
+  });
+
+  // Sohbet
+  const chat = document.getElementById('chat');
+  const input = document.getElementById('msg');
+  const send = () => {
+    const v = input.value.trim(); if (!v) return;
+    const b = document.createElement('div');
+    b.className = 'msg me';
+    const t = new Date();
+    b.innerHTML = v.replace(/</g,'&lt;') + '<div class="tm">' + String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0') + '</div>';
+    chat.appendChild(b); input.value = ''; chat.scrollTop = chat.scrollHeight;
+  };
+  document.getElementById('sendBtn').addEventListener('click', send);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+
+  // Toast
+  let tTimer;
+  function toast(msg){ const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(tTimer); tTimer = setTimeout(()=>el.classList.remove('on'), 1800); }
+</script>
+</body>
+</html>

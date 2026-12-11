@@ -709,3 +709,34 @@ export async function clubMedia(clubId) {
 export const clubAddPhoto = (clubId, kind, url, caption = null) => rpc('club_add_photo', { p_club: clubId, p_kind: kind, p_url: url, p_caption: caption })
 export const clubDeletePhoto = (id) => rpc('club_delete_photo', { p_id: id })
 export const clubUpdatePhoto = (id, caption) => rpc('club_update_photo', { p_id: id, p_caption: caption })
+
+// --- Maç içi sohbet ---
+export async function loadMatchMessages(matchId) {
+  const { data, error } = await supabase
+    .from('match_messages')
+    .select('id, body, created_at, user_id, profiles(name, photo_url)')
+    .eq('match_id', matchId)
+    .order('created_at', { ascending: true })
+    .limit(300)
+  if (error) throw error
+  return (data || []).map((r) => ({
+    id: r.id, body: r.body, at: r.created_at, uid: r.user_id,
+    name: r.profiles?.name || 'Üye', photo: r.profiles?.photo_url || null,
+  }))
+}
+
+export async function sendMatchMessage(matchId, body) {
+  const text = (body || '').trim()
+  if (!text) return
+  const { error } = await supabase.from('match_messages').insert({ match_id: matchId, user_id: ME.id, body: text.slice(0, 500) })
+  if (error) throw error
+}
+
+// Canlı: yeni mesaj gelince cb(row) çağrılır. Temizlemek için dönen fonksiyonu çağır.
+export function subscribeMatchMessages(matchId, cb) {
+  const ch = supabase
+    .channel('mm-' + matchId)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'match_messages', filter: 'match_id=eq.' + matchId }, (p) => cb(p.new))
+    .subscribe()
+  return () => { try { supabase.removeChannel(ch) } catch { /* yok say */ } }
+}
