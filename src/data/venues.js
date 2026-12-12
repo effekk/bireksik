@@ -21,6 +21,7 @@ export const VENUES = {
     { ilce: 'Urla', items: ['Orange Padel Club (Göztepe Yelken)', "Url'amor Padel Club", 'Key Urla Padel'] },
     { ilce: 'Çeşme', items: ['Alaçatı Padel Club', 'Prime Padel (Alaçatı)', 'Tiebreakers Tennis & Padel Club (Ilıca)'] },
     { ilce: 'Seferihisar', items: ['Hidden Bay Teos (Sığacık)'] },
+    { ilce: 'Kuşadası', city: 'Kuşadası', items: ['Batıhan Vadi'] },
   ],
   halisaha: [
     { ilce: 'Balçova', items: ['Eforyum Halı Saha', 'Martı Halı Saha'] },
@@ -31,6 +32,7 @@ export const VENUES = {
     { ilce: 'Karşıyaka', items: ['Atakent Halı Saha', 'Karşıyaka Spor Kulübü Halı Saha'] },
     { ilce: 'Çiğli', items: ['Çiğli Arena Halı Saha', 'Evka 5 Halı Saha', 'Organize Spor Tesisleri'] },
     { ilce: 'Gaziemir', items: ['Gaziemirgücü Halı Saha', 'Mustafa Yaman Halı Saha'] },
+    { ilce: 'Kuşadası', city: 'Kuşadası', items: ['Davutlar Gençlik Kampı', 'Mutlu Halı Saha', 'Şahin Halı Saha', 'Merkez Halı Saha', 'Kuşadası Halı Sahaları (Şoförler Odası)', 'Akademi Halı Saha', 'Federasyon Sahası'] },
   ],
   tenis: [
     { ilce: 'Bornova', items: ['Parla Padel & Tenis', 'Es Tenis Kulübü', 'Ege Üniversitesi Tenis Kortları'] },

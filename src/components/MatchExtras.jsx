@@ -13,7 +13,9 @@ function LocationCard({ match }) {
   const coords = venueCoords(match.place)
   const city = venueCity(match.place)
   // Koordinat varsa pin tam oraya; yoksa saha adı + ilçe + şehir (İzmir / Kuşadası, Aydın) ile ara.
-  const q = encodeURIComponent(coords ? `${coords.lat},${coords.lng}` : `${match.place}${ilce ? ', ' + ilce : ''}, ${venueRegionQuery(match.place)}`)
+  const region = venueRegionQuery(match.place)
+  const ilcePart = ilce && !region.includes(ilce) ? ', ' + ilce : ''
+  const q = encodeURIComponent(coords ? `${coords.lat},${coords.lng}` : `${match.place}${ilcePart}, ${region}`)
   const kosu = match.sport === 'kosu'
   return (
     <section className="mx">
