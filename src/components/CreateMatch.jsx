@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { LEVELS, MODES, POSITIONS, SPORTS, applyTheme } from '../data/mock.js'
 import { VENUES } from '../data/venues.js'
 import VenueSelect from './VenueSelect.jsx'
+import FriendPicker from './FriendPicker.jsx'
 
 import { dayLabel } from '../lib/api.js'
 
@@ -33,7 +34,7 @@ export default function CreateMatch({ onCreate }) {
   const days = nextDays()
   const [f, setF] = useState({
     sport: 'padel', mode: 'players', day: isoDate(new Date()), time: '19:00',
-    place: '', level: 'Orta', size: 4, ready: 1, team: 2, minTrust: 0, note: '', wa: '', wanted: {},
+    place: '', level: 'Orta', size: 4, ready: 1, team: 2, minTrust: 0, note: '', wa: '', wanted: {}, hostCompanions: [],
   })
   const set = (k, v) => setF((s) => ({ ...s, [k]: v }))
   const num = (v) => Number(v) || 0
@@ -70,6 +71,7 @@ export default function CreateMatch({ onCreate }) {
     onCreate({
       sport: f.sport, mode: f.mode, startsAt, place: f.place, level: f.level,
       size, ready, minTrust: num(f.minTrust), note: f.note.trim(), wa: f.wa.trim(),
+      hostCompanions: (f.hostCompanions || []).slice(0, Math.max(0, ready - 1)),
       ...(usesPos && posTotal ? { wanted: Object.fromEntries(Object.entries(f.wanted).filter(([, n]) => n > 0)) } : {}),
     })
   }
@@ -113,6 +115,12 @@ export default function CreateMatch({ onCreate }) {
           <label>Sende kaç kişi hazır? (sen dahil)
             <input type="number" min={1} max={f.sport === 'padel' ? 2 : size - 1} value={f.ready} onChange={(e) => set('ready', e.target.value)} />
           </label>
+          {!isTeam && !isKosu && ready > 1 && (
+            <div className="host-friends">
+              <span className="host-friends-lbl">Yanındaki hazır oyunculardan BirEksik'te olanları seç — isimleriyle görünsünler:</span>
+              <FriendPicker value={f.hostCompanions} onChange={(ids) => set('hostCompanions', ids)} max={ready - 1} />
+            </div>
+          )}
         </div>
       ))}
 

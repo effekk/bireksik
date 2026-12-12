@@ -285,9 +285,10 @@ function MainApp({ profile, setProfile, email }) {
         `Yedek listesine yazıldın (${wait.length + 1}. sıra). Yer açılırsa otomatik alınırsın.`)
     }
     const plus = Math.max(0, Math.min(opts.plus || 0, left(m) - 1))
+    const companions = (opts.companions || []).slice(0, plus)
     return run(
       async () => {
-        await rpc('join_match', { p_match: id, p_plus: plus, p_team: opts.team || null, p_pos: opts.pos || null })
+        await rpc('join_match', { p_match: id, p_plus: plus, p_team: opts.team || null, p_pos: opts.pos || null, p_companions: companions })
         trackMatchJoined(m.sport) // Meta Pixel: maça katıldı (katılım başarılı olduktan sonra)
       },
       opts.team ? `${opts.team} maça eklendi!` : opts.pos && !plus ? `Maça ${opts.pos.toLowerCase()} olarak katıldın!` : plus ? `Sen ve ${plus} arkadaşın maça katıldınız!` : 'Maça katıldın!'

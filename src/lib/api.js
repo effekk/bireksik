@@ -64,7 +64,8 @@ function toMatch(r) {
     ready: r.ready,
     wanted: r.wanted || {},
     pinned: r.pinned || false,
-    joins: joins.map((j) => ({ u: j.user_id, plus: j.plus, ...(j.team ? { team: j.team } : {}), ...(j.pos ? { pos: j.pos } : {}) })),
+    joins: joins.map((j) => ({ u: j.user_id, plus: j.plus, companions: j.companions || [], ...(j.team ? { team: j.team } : {}), ...(j.pos ? { pos: j.pos } : {}) })),
+    hostCompanions: r.host_companions || [],
     hostPos: r.host_pos || 'Üst',
     waitlist: wait.map((w) => w.user_id),
     confirmed: Object.fromEntries(joins.filter((j) => j.confirmed).map((j) => [j.user_id, true])),
@@ -93,7 +94,8 @@ export async function loadAll() {
   const ids = new Set([ME.id])
   for (const r of rows) {
     ids.add(r.host)
-    for (const j of r.joins || []) ids.add(j.user_id)
+    for (const c of r.host_companions || []) ids.add(c)
+    for (const j of r.joins || []) { ids.add(j.user_id); for (const c of j.companions || []) ids.add(c) }
     for (const w of r.waitlist || []) ids.add(w.user_id)
   }
   const idList = [...ids].filter(Boolean)
@@ -171,7 +173,8 @@ export async function loadPublic() {
   const ids = new Set()
   for (const r of rows) {
     ids.add(r.host)
-    for (const j of r.joins || []) ids.add(j.user_id)
+    for (const c of r.host_companions || []) ids.add(c)
+    for (const j of r.joins || []) { ids.add(j.user_id); for (const c of j.companions || []) ids.add(c) }
     for (const w of r.waitlist || []) ids.add(w.user_id)
   }
   for (const id of ids) if (id && !USERS[id]) USERS[id] = { id, name: 'Üye', trust: 0, kudos: {} }
@@ -195,6 +198,7 @@ export async function createMatch(f) {
       wanted: f.wanted || {},
       min_trust: f.minTrust,
       note: f.note,
+      host_companions: f.hostCompanions || [],
     })
     .select('id')
     .single()

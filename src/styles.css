@@ -1329,3 +1329,28 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 .mx-sheet .cancel { width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; text-align: center; font-size: 17px; font-weight: 700; color: var(--theme); cursor: pointer; }
 @keyframes mxup { from { transform: translateY(110%); } to { transform: translateY(0); } }
 @keyframes mxfade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===== Arkadaş seçici (companions) ===== */
+.party-friends { margin-top: 10px; }
+.party-hint { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.host-friends { margin-top: 12px; }
+.host-friends-lbl { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+
+.fp { position: relative; }
+.fp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.fp-chip { display: inline-flex; align-items: center; gap: 6px; background: color-mix(in srgb, var(--theme) 12%, transparent); color: var(--ink); border-radius: 999px; padding: 4px 6px 4px 5px; font-size: 14px; font-weight: 600; }
+.fp-chip img, .fp-chip .fp-ava { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex: none; }
+.fp-chip .fp-ava { display: inline-flex; align-items: center; justify-content: center; background: var(--theme); color: #fff; font-size: 11px; font-weight: 800; }
+.fp-chip button { border: 0; background: none; color: var(--muted); font-size: 17px; line-height: 1; cursor: pointer; padding: 0 2px; }
+.fp-chip button:hover { color: var(--trust-low); }
+
+.fp-search { position: relative; }
+.fp-search input { width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 11px 14px; font-size: 15px; }
+.fp-search input:focus { border-color: var(--theme); }
+.fp-pop { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; max-height: 260px; overflow-y: auto; }
+.fp-empty { padding: 12px 14px; color: var(--muted); font-size: 13px; margin: 0; }
+.fp-opt { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 14px; background: none; border: 0; cursor: pointer; font-size: 15px; color: var(--ink); text-align: left; }
+.fp-opt + .fp-opt { border-top: 1px solid var(--line); }
+.fp-opt:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.fp-opt img, .fp-opt .fp-ava { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex: none; }
+.fp-opt .fp-ava { display: inline-flex; align-items: center; justify-content: center; background: var(--theme); color: #fff; font-weight: 800; font-size: 13px; }

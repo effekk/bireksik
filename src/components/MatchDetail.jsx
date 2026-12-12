@@ -8,6 +8,17 @@ import MatchPhoto from './MatchPhoto.jsx'
 import MatchExtras from './MatchExtras.jsx'
 import { loadPeople, adminSearchUsers } from '../lib/api.js'
 import { topKudos } from '../lib/kudos.js'
+import FriendPicker from './FriendPicker.jsx'
+
+// İsimli arkadaşların adları + kalan anonim sayısı → "Ali, Mehmet + 1 kişi"
+const partyExtra = (total, ids) => {
+  const names = (ids || []).map((id) => USERS[id]?.name).filter(Boolean)
+  const anon = Math.max(0, total - names.length)
+  const parts = []
+  if (names.length) parts.push(names.join(', '))
+  if (anon) parts.push(`${anon} kişi`)
+  return parts.join(' + ')
+}
 import { instaUrl } from '../lib/util.js'
 import { allSeats, filled, freeSlots, hostReady, isFull, left, myJoin, need, needText, openPositions, title } from '../lib/match.js'
 import { POSITIONS } from '../data/mock.js'
@@ -33,10 +44,12 @@ function PadelCourt({ match, onPick, canPick }) {
   const top = []
   const bot = []
   const hostArr = match.hostPos === 'Alt' ? bot : top
+  const hostComp = match.hostCompanions || []
   hostArr.push({ u: match.host })
-  for (let i = 1; i < hostReady(match); i++) hostArr.push({ u: match.host, guest: true })
+  for (let i = 1; i < hostReady(match); i++) hostArr.push(i - 1 < hostComp.length ? { u: hostComp[i - 1] } : { u: match.host, guest: true })
   for (const j of (match.joins || [])) {
-    const party = [{ u: j.u }, ...Array.from({ length: j.plus || 0 }, () => ({ u: j.u, guest: true }))]
+    const comp = j.companions || []
+    const party = [{ u: j.u }, ...Array.from({ length: j.plus || 0 }, (_, k) => (k < comp.length ? { u: comp[k] } : { u: j.u, guest: true }))]
     const dest = j.pos === 'Alt' ? bot : j.pos === 'Üst' ? top : (top.length <= bot.length ? top : bot)
     dest.push(...party)
   }
@@ -160,17 +173,24 @@ function PositionPicker({ match, value, onChange, preferred }) {
   )
 }
 
-// Oyuncu modunda "yanımda arkadaşım da var" seçeneği
-function PlusPicker({ max, value, onChange }) {
+// Oyuncu modunda "yanımda arkadaşım da var": sayı + hesabı olanları isimle seç
+function PartyPicker({ max, plus, companions, setPlus, setCompanions, exclude }) {
   if (max < 1) return null
+  const onPick = (ids) => { setCompanions(ids); if (ids.length > plus) setPlus(Math.min(max, ids.length)) }
   return (
     <div className="plus">
       <span>Yanında gelecek arkadaşın var mı?</span>
       <div className="stepper">
-        <button type="button" onClick={() => onChange(Math.max(0, value - 1))} disabled={value === 0} aria-label="Azalt">−</button>
-        <b>{value === 0 ? 'Sadece ben' : `Ben + ${value}`}</b>
-        <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value === max} aria-label="Arttır">+</button>
+        <button type="button" onClick={() => setPlus(Math.max(companions.length, plus - 1))} disabled={plus === 0} aria-label="Azalt">−</button>
+        <b>{plus === 0 ? 'Sadece ben' : `Ben + ${plus}`}</b>
+        <button type="button" onClick={() => setPlus(Math.min(max, plus + 1))} disabled={plus === max} aria-label="Arttır">+</button>
       </div>
+      {plus > 0 && (
+        <div className="party-friends">
+          <p className="party-hint">Hesabı olan arkadaşını seç; +1 olarak ismiyle görünsün.</p>
+          <FriendPicker value={companions} onChange={onPick} max={plus} exclude={exclude} />
+        </div>
+      )}
     </div>
   )
 }
@@ -194,6 +214,7 @@ export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemo
     return <a className="plink" href={'#kisi-' + uid}>{name}</a>
   }
   const [plus, setPlus] = useState(0)
+  const [companions, setCompanions] = useState([])
   const [confirming, setConfirming] = useState(null) // çıkarılmak istenen kullanıcı id
   const [askCancel, setAskCancel] = useState(false)
   const usesPos = match.sport === 'halisaha' && match.mode !== 'team'
@@ -211,7 +232,9 @@ export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemo
 
   // Getirilen arkadaşlar "fark etmez" yerlere sayılır
   const plusMax = usesPos ? Math.max(0, Math.min(empty - 1, freeSlots(match) - (pos === 'Fark etmez' ? 1 : 0))) : empty - 1
-  const joinOpts = { plus: Math.min(plus, plusMax), ...(usesPos && pos !== 'Fark etmez' ? { pos } : {}) }
+  const joinPlus = Math.min(plus, plusMax)
+  const partyExclude = [match.host, ...(match.joins || []).map((j) => j.u)]
+  const joinOpts = { plus: joinPlus, companions: companions.slice(0, joinPlus), ...(usesPos && pos !== 'Fark etmez' ? { pos } : {}) }
   const openPos = openPositions(match)
 
   // Padel: boş korta tıklayınca o tarafa katıl; katıldıysan taraf değiştir
@@ -223,7 +246,7 @@ export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemo
   const pickSide = (side) => {
     if (isHost) onSetHostSide(match.id, side)
     else if (mine) onSwitchSide(match.id, side)
-    else onToggle(match.id, { pos: side, plus: Math.min(plus, Math.max(0, empty - 1)) })
+    else { const pp = Math.min(plus, Math.max(0, empty - 1)); onToggle(match.id, { pos: side, plus: pp, companions: companions.slice(0, pp) }) }
   }
 
   let mainBtn = null
@@ -254,8 +277,8 @@ export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemo
 
           <p className="safety-note">🛡️ Güvenliğin için tanımadığın kişilerle umumi ve kalabalık sahalarda buluş. Rahatsız edici bir durumda maçtan ayrıl ve bize bildir.</p>
 
-          {!isHost && !mine && !waiting && !full && usesPos && <PositionPicker match={match} value={pos} onChange={(p) => { setPos(p); setPlus(0) }} preferred={myPositions} />}
-          {!isHost && !mine && !waiting && !full && !team && <PlusPicker max={plusMax} value={Math.min(plus, plusMax)} onChange={setPlus} />}
+          {!isHost && !mine && !waiting && !full && usesPos && <PositionPicker match={match} value={pos} onChange={(p) => { setPos(p); setPlus(0); setCompanions([]) }} preferred={myPositions} />}
+          {!isHost && !mine && !waiting && !full && !team && <PartyPicker max={plusMax} plus={joinPlus} companions={companions} setPlus={setPlus} setCompanions={setCompanions} exclude={partyExclude} />}
           {!isHost && !mine && !full && team && <TeamJoin match={match} onJoin={onToggle} />}
 
           <div className="actions">
@@ -298,7 +321,7 @@ export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemo
             <li className="hostrow">
               <Avatar user={host} />
               <span className="who">
-                {who(match.host, host.name)}{hostReady(match) > 1 && <small> ve {hostReady(match) - 1} arkadaşı</small>}
+                {who(match.host, host.name)}{hostReady(match) > 1 && <small> ve {partyExtra(hostReady(match) - 1, match.hostCompanions)}</small>}
                 <em>Maçı açan · hazır</em>
               </span>
               <Ig user={host} />
@@ -311,7 +334,7 @@ export default function MatchDetail({ match, onToggle, onShare, onCancel, onRemo
                 <li key={j.u}>
                   <Avatar user={u} />
                   <span className="who">
-                    {j.team ? <>{j.team}<small> · {who(j.u, u.name)} (kaptan) · {j.plus + 1} kişi</small></> : <>{who(j.u, u.name)}{j.plus > 0 && <small> + {j.plus} arkadaşı</small>}</>}
+                    {j.team ? <>{j.team}<small> · {who(j.u, u.name)} (kaptan) · {j.plus + 1} kişi</small></> : <>{who(j.u, u.name)}{j.plus > 0 && <small> + {partyExtra(j.plus, j.companions)}</small>}</>}
                     {j.pos && <span className="pos-tag">{j.pos}</span>}
                     {j.u === ME.id && <em>Sen</em>}
                     {confirmed[j.u] && <em className="conf" title="Geleceğini onayladı">✓ Geliyor</em>}
