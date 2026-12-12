@@ -13,7 +13,8 @@ function parts(match) {
   const end = new Date(start.getTime() + DURATION_MIN * 60000)
   const label = match.sport === 'padel' ? 'Padel' : match.sport === 'halisaha' ? 'Halı saha' : 'Maç'
   const title = `BirEksik · ${label} — ${match.place || 'Maç'}`
-  const loc = (match.place || '') + ' · ' + venueCity(match.place)
+  const city = (match.city && match.city !== 'İzmir') ? match.city : venueCity(match.place)
+  const loc = (match.place || '') + ' · ' + city
   const link = `https://bireksik.com/#mac-${match.id}`
   const desc = [match.note ? `"${match.note}"` : '', `Seviye: ${match.level || '-'}`, link].filter(Boolean).join('\\n')
   return { start, end, title, loc, link, desc }

@@ -66,6 +66,7 @@ function toMatch(r) {
     pinned: r.pinned || false,
     joins: joins.map((j) => ({ u: j.user_id, plus: j.plus, companions: j.companions || [], ...(j.team ? { team: j.team } : {}), ...(j.pos ? { pos: j.pos } : {}) })),
     hostCompanions: r.host_companions || [],
+    city: r.city || 'İzmir',
     hostPos: r.host_pos || 'Üst',
     waitlist: wait.map((w) => w.user_id),
     confirmed: Object.fromEntries(joins.filter((j) => j.confirmed).map((j) => [j.user_id, true])),
@@ -184,24 +185,25 @@ export async function loadPublic() {
 
 // Maç aç
 export async function createMatch(f) {
-  const { data, error } = await supabase
-    .from('matches')
-    .insert({
-      host: ME.id,
-      sport: f.sport,
-      mode: f.mode,
-      starts_at: f.startsAt.toISOString(),
-      place: f.place,
-      level: f.level,
-      size: f.size,
-      ready: f.ready,
-      wanted: f.wanted || {},
-      min_trust: f.minTrust,
-      note: f.note,
-      host_companions: f.hostCompanions || [],
-    })
-    .select('id')
-    .single()
+  const base = {
+    host: ME.id,
+    sport: f.sport,
+    mode: f.mode,
+    starts_at: f.startsAt.toISOString(),
+    place: f.place,
+    level: f.level,
+    size: f.size,
+    ready: f.ready,
+    wanted: f.wanted || {},
+    min_trust: f.minTrust,
+    note: f.note,
+  }
+  const full = { ...base, host_companions: f.hostCompanions || [], city: f.city || 'İzmir' }
+  let { data, error } = await supabase.from('matches').insert(full).select('id').single()
+  // 50/51 migrasyonu henüz çalışmadıysa (kolon yok) yeni alanlar olmadan tekrar dene
+  if (error && /column|host_companions|city/i.test(error.message || '')) {
+    ;({ data, error } = await supabase.from('matches').insert(base).select('id').single())
+  }
   if (error) throw error
   if (f.wa) {
     const { error: e2 } = await supabase.from('match_private').insert({ match_id: data.id, wa_link: f.wa })

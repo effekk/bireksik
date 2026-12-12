@@ -21,12 +21,14 @@ function nextDays(n = 14) {
 }
 const DEFAULTS = {
   padel: { size: 4, ready: 1, team: 2 },
-  halisaha: { size: 14, ready: 10, team: 7 },
+  halisaha: { size: 14, ready: 1, team: 7 },
   tenis: { size: 2, ready: 1, team: 2 },
-  voleybol: { size: 12, ready: 6, team: 6 },
-  basket: { size: 10, ready: 5, team: 5 },
+  voleybol: { size: 12, ready: 1, team: 6 },
+  basket: { size: 10, ready: 1, team: 5 },
   kosu: { size: 6, ready: 1, team: 2 },
 }
+// Yer seçerken önce şehir
+const CITIES = ['İzmir', 'Kuşadası']
 // Koşu tempo aralıkları (dk/km)
 const PACES = ['4-7 dk/km', '8-11 dk/km', '12-15 dk/km']
 
@@ -34,7 +36,7 @@ export default function CreateMatch({ onCreate }) {
   const days = nextDays()
   const [f, setF] = useState({
     sport: 'padel', mode: 'players', day: isoDate(new Date()), time: '19:00',
-    place: '', level: 'Orta', size: 4, ready: 1, team: 2, minTrust: 0, note: '', wa: '', wanted: {}, hostCompanions: [],
+    city: 'İzmir', place: '', level: 'Orta', size: 4, ready: 1, team: 2, minTrust: 0, note: '', wa: '', wanted: {}, hostCompanions: [],
   })
   const set = (k, v) => setF((s) => ({ ...s, [k]: v }))
   const num = (v) => Number(v) || 0
@@ -57,6 +59,8 @@ export default function CreateMatch({ onCreate }) {
   const ready = isTeam ? teamSize : (f.sport === 'padel' ? Math.min(num(f.ready), 2) : num(f.ready))
   const seeking = size - ready
   const usesPos = f.sport === 'halisaha' && !isTeam
+  // Seçili şehirdeki sahalar
+  const cityGroups = (VENUES[f.sport] || []).filter((g) => (g.city || 'İzmir') === f.city)
   const posTotal = usesPos ? Object.values(f.wanted).reduce((a, b) => a + b, 0) : 0
   const setWanted = (p, n) => setF((s) => ({ ...s, wanted: { ...s.wanted, [p]: Math.max(0, n) } }))
   const startsAt = new Date(`${f.day}T${f.time || '00:00'}`)
@@ -69,7 +73,7 @@ export default function CreateMatch({ onCreate }) {
     e.preventDefault()
     if (!waOk || !valid) return
     onCreate({
-      sport: f.sport, mode: f.mode, startsAt, place: f.place, level: f.level,
+      sport: f.sport, mode: f.mode, startsAt, city: f.city, place: f.place, level: f.level,
       size, ready, minTrust: num(f.minTrust), note: f.note.trim(), wa: f.wa.trim(),
       hostCompanions: (f.hostCompanions || []).slice(0, Math.max(0, ready - 1)),
       ...(usesPos && posTotal ? { wanted: Object.fromEntries(Object.entries(f.wanted).filter(([, n]) => n > 0)) } : {}),
@@ -169,11 +173,17 @@ export default function CreateMatch({ onCreate }) {
         </label>
       </div>
 
+      <label>Şehir
+        <select value={f.city} onChange={(e) => setF((s) => ({ ...s, city: e.target.value, place: '' }))}>
+          {CITIES.map((c) => <option key={c}>{c}</option>)}
+        </select>
+      </label>
+
       <div className="two">
         <label>{isKosu ? 'Nerede koşacaksın?' : 'Yer'}
           {isKosu
             ? <input type="text" maxLength={80} value={f.place} onChange={(e) => set('place', e.target.value)} placeholder="Örn: Bostanlı sahili, Kültürpark" />
-            : <VenueSelect list={VENUES[f.sport]} value={f.place} onChange={(v) => set('place', v)} />}
+            : <VenueSelect list={cityGroups} value={f.place} onChange={(v) => set('place', v)} placeholder={`${f.city} · ilçe veya saha ara`} />}
         </label>
         <label>{isKosu ? 'Tempo aralığı' : 'Seviye'}
           <select value={f.level} onChange={(e) => set('level', e.target.value)}>

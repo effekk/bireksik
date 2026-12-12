@@ -11,9 +11,9 @@ function LocationCard({ match }) {
   if (!match.place) return null
   const ilce = venueIlce(match.place)
   const coords = venueCoords(match.place)
-  const city = venueCity(match.place)
-  // Koordinat varsa pin tam oraya; yoksa saha adı + ilçe + şehir (İzmir / Kuşadası, Aydın) ile ara.
-  const region = venueRegionQuery(match.place)
+  // Şehir: maça kayıtlıysa onu kullan (elle yazılan sahalarda da doğru), yoksa sahadan çıkar.
+  const city = (match.city && match.city !== 'İzmir') ? match.city : venueCity(match.place)
+  const region = city === 'Kuşadası' ? 'Kuşadası, Aydın' : 'İzmir'
   const ilcePart = ilce && !region.includes(ilce) ? ', ' + ilce : ''
   const q = encodeURIComponent(coords ? `${coords.lat},${coords.lng}` : `${match.place}${ilcePart}, ${region}`)
   const kosu = match.sport === 'kosu'
@@ -45,7 +45,7 @@ function WeatherCard({ match }) {
   const [wx, setWx] = useState(null)
   useEffect(() => {
     let alive = true
-    fetchMatchWeather(match.start instanceof Date ? match.start : new Date(match.start), match.place)
+    fetchMatchWeather(match.start instanceof Date ? match.start : new Date(match.start), match.place, match.city)
       .then((d) => { if (alive) setWx(d) })
       .catch(() => { if (alive) setWx({ error: true }) })
     return () => { alive = false }

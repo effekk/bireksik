@@ -56,12 +56,13 @@ const p2 = (n) => String(n).padStart(2, '0')
 const localKey = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:00`
 
 // start: Date (maç başlangıcı). Döner: { match, hours[] } veya null.
-export async function fetchMatchWeather(start, place) {
+export async function fetchMatchWeather(start, place, city) {
   if (!(start instanceof Date) || isNaN(start)) return null
   const now = Date.now()
   if (start.getTime() < now - 3 * 3600e3) return null              // geçmiş maç
   if (start.getTime() > now + 15 * 86400e3) return { tooFar: true } // tahmin penceresi dışı
-  const { lat, lng } = venueCoords(place) || (venueCity(place) === 'Kuşadası' ? KUSADASI : coordsFor(place))
+  const resolvedCity = (city && city !== 'İzmir') ? city : venueCity(place)
+  const { lat, lng } = venueCoords(place) || (resolvedCity === 'Kuşadası' ? KUSADASI : coordsFor(place))
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}` +
     `&hourly=temperature_2m,weather_code,precipitation_probability&timezone=Europe%2FIstanbul&forecast_days=16`
   const r = await fetch(url)
