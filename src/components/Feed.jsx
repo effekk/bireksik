@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import MatchCard from './MatchCard.jsx'
 import Reminder from './Reminder.jsx'
-import RaffleBanner from './RaffleBanner.jsx'
+import Announcements from './Announcements.jsx'
 import { isFull } from '../lib/match.js'
 import { ME, SPORTS, applyTheme } from '../data/mock.js'
 import { clubsList } from '../lib/api.js'
@@ -46,7 +46,7 @@ export default function Feed({ matches, pastMatches = [], pendingApprovals = [],
     <>
       {/* Partnerlerimiz: resmi anlaşma olana kadar gizli. Geri açmak için: {!hideHero && <Partners />} */}
 
-      {!hideHero && <RaffleBanner />}
+      {!hideHero && <Announcements />}
 
       {!hideHero && (
         <section className="hero">

@@ -952,13 +952,31 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 }
 
 /* ---------- Çekiliş afişi (ana sayfa en üst, yatay) ---------- */
+/* Duyuru vitrini (carousel) */
+.rbn-wrap { position: relative; margin: 14px 0 20px; }
+.rbn-nav {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 4;
+  width: 38px; height: 38px; border: 0; border-radius: 50%;
+  background: rgb(0 0 0 / .32); color: #fff; font-size: 24px; line-height: 1;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0 0 3px;
+}
+.rbn-nav:hover { background: rgb(0 0 0 / .55); }
+.rbn-nav.prev { left: 10px; }
+.rbn-nav.next { right: 10px; }
+.rbn-dots { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 4; display: flex; gap: 7px; }
+.rbn-dot { width: 8px; height: 8px; border: 0; border-radius: 50%; background: rgb(255 255 255 / .42); cursor: pointer; padding: 0; transition: width .2s ease, background .2s ease; }
+.rbn-dot.on { width: 20px; border-radius: 5px; background: #cdf03a; }
+.rbn-kus { background: radial-gradient(125% 145% at 85% 48%, #0f7d64 0%, #0e5236 45%, #082a1d 100%); }
+.rbn-art-kus { right: 22px; bottom: auto; top: 50%; transform: translateY(-50%); }
+.rbn-art-kus img { height: 176px; }
+
 .rbn {
   position: relative;
   display: flex;
   align-items: center;
   overflow: hidden;
   min-height: 180px;
-  margin: 14px 0 20px;
+  margin: 0;
   padding: 22px 26px;
   border: 1px solid #1f6b48;
   border-radius: 18px;
@@ -1003,6 +1021,10 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
   .rbn-cta { margin-top: 12px; padding: 9px 15px; font-size: 13px; }
   .rbn-art { right: -14px; bottom: -18px; }
   .rbn-art img { height: 170px; }
+  .rbn-art-kus { right: 6px; bottom: auto; top: 50%; transform: translateY(-50%); }
+  .rbn-art-kus img { height: 128px; }
+  .rbn-nav { width: 32px; height: 32px; font-size: 21px; }
+  .rbn-dots { bottom: 9px; }
 }
 
 /* ---------- Geçmiş maçlar bölümü ---------- */
