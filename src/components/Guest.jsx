@@ -50,9 +50,9 @@ export function Landing({ matches, onAuth, prompt }) {
 
       <section className="w-hero">
         <div className="wrap">
-          <span className="w-live">Şu an İzmir'de {matches.length} açık maç</span>
+          <span className="w-live">Şu an İzmir ve Kuşadası'nda {matches.length} açık maç</span>
           <h1>Bir kişi mi eksik?<br />BirEksik'te bulursun.</h1>
-          <p>İzmir'de padel, halı saha, tenis, voleybol, basket partnerini ya da koşu eşlikçini dakikalar içinde bul.</p>
+          <p>İzmir ve Kuşadası'nda padel, halı saha, tenis, voleybol, basket partnerini ya da koşu eşlikçini dakikalar içinde bul.</p>
           <div className="w-cta">
             <button type="button" className="g-btn solid big" onClick={() => onAuth('signup')}>Üye ol — ücretsiz</button>
             <button type="button" className="g-btn ghost big" onClick={toList}>İlanlara göz at ↓</button>
@@ -73,7 +73,7 @@ export function Landing({ matches, onAuth, prompt }) {
       <section className="w-live-list wrap" ref={listRef}>
         <div className="w-live-head">
           <h2>Canlı ilanlar</h2>
-          <span>Tüm İzmir · ilçe ilçe sahalar</span>
+          <span>İzmir & Kuşadası · ilçe ilçe sahalar</span>
         </div>
         <Feed hideHero matches={matches} onToggle={prompt} onShare={prompt} pending={[]} reminders={[]} onConfirm={prompt} mySports={['padel', 'halisaha']} />
         <p className="w-note">Katılmak ve oyuncuların isimlerini görmek için <button className="link" onClick={() => onAuth('signup')}>üye ol</button>.</p>

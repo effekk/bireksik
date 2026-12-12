@@ -104,7 +104,7 @@ export default function RafflePage({ guest = false, onAuth }) {
 
         <h3>Kazanırsan ne oluyor?</h3>
         <p>Çekilişten sonra profilindeki Instagram hesabının @bireksikcom'u takip edip etmediğine bakıyoruz. Takip etmiyorsa ya da profilinde Instagram kullanıcı adı yoksa ödül sıradaki yedeğe geçiyor. Takip ediyorsan seninle BirEksik'e kayıtlı e-posta adresinden ve Instagram'dan iletişime geçiyoruz. 7 gün içinde dönüş yapmazsan ödül sırayla yedeklere geçiyor.</p>
-        <p>Raketi İzmir'de elden teslim ediyoruz. Gelemiyorsan kargolarız, kargo ücretini biz öderiz. Ödül nakde çevrilemez, başka bir ürünle değiştirilemez, başkasına devredilemez.</p>
+        <p>Raketi İzmir ve Kuşadası'nda elden teslim ediyoruz. Gelemiyorsan kargolarız, kargo ücretini biz öderiz. Ödül nakde çevrilemez, başka bir ürünle değiştirilemez, başkasına devredilemez.</p>
 
         <h3>Hile</h3>
         <p>Sahte hesap açmak, oynanmamış maçı oynanmış göstermek, başkasının fotoğrafını kullanmak gibi durumlarda o maçın puanlarını sileriz. Gerekirse hesabı çekilişten çıkarırız. Bu kararı BirEksik ekibi verir. Kazanan ilan edilmeden önce ilk sıradakilerin maçlarını tek tek kontrol ediyoruz.</p>

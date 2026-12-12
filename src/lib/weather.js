@@ -1,5 +1,6 @@
 // Maç günü hava durumu — Open-Meteo (ücretsiz, anahtarsız).
-// Saha metninde ilçe geçiyorsa o ilçenin koordinatı, yoksa İzmir merkezi.
+// Önce sahanın kayıtlı koordinatı; yoksa metinde geçen ilçe/şehir; yoksa İzmir merkezi.
+import { venueCoords } from '../data/venues.js'
 
 const IZMIR = { lat: 38.4237, lng: 27.1428 }
 const ILCE = {
@@ -58,7 +59,7 @@ export async function fetchMatchWeather(start, place) {
   const now = Date.now()
   if (start.getTime() < now - 3 * 3600e3) return null              // geçmiş maç
   if (start.getTime() > now + 15 * 86400e3) return { tooFar: true } // tahmin penceresi dışı
-  const { lat, lng } = coordsFor(place)
+  const { lat, lng } = venueCoords(place) || coordsFor(place)
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}` +
     `&hourly=temperature_2m,weather_code,precipitation_probability&timezone=Europe%2FIstanbul&forecast_days=16`
   const r = await fetch(url)

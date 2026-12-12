@@ -49,6 +49,7 @@ export const VENUES = {
     { ilce: 'Foça', items: ['Foça Belediye Tenis Kortu'] },
     { ilce: 'Aliağa', items: ['Aliağa Tenis Kulübü'] },
     { ilce: 'Bergama', items: ['Bergama Tenis Kortları'] },
+    { ilce: 'Kuşadası', city: 'Kuşadası', items: ['Kuşadası Tenis Kulübü (Kadınlar Denizi)'] },
   ],
   voleybol: [
     { ilce: 'Konak', items: ['Celal Atik Spor Salonu (Kültürpark)', 'İzmir Atatürk Spor Salonu (Alsancak)', 'Gültepe Atatürk Spor Tesisi'] },
@@ -69,6 +70,7 @@ export const VENUES = {
     { ilce: 'Gaziemir', items: ['Gaziemir İlçe Şehir Stadı Basketbol Sahaları'] },
     { ilce: 'Çiğli', items: ['TEGV Çiğli Eğitim Parkı Basketbol Sahası'] },
     { ilce: 'Urla', items: ['Kemal Reis Mahallesi Açık Basketbol Sahası'] },
+    { ilce: 'Kuşadası', city: 'Kuşadası', items: ['Av. Doğa Tokuçoğlu Parkı (sokak basketi)'] },
   ],
 }
 
@@ -82,6 +84,26 @@ export const VENUE_ILCE = (() => {
   }
   return m
 })()
+
+// Saha adı → şehir (grupta city yoksa varsayılan İzmir). Kuşadası Aydın'dadır.
+export const VENUE_CITY = (() => {
+  const m = {}
+  for (const list of Object.values(VENUES)) {
+    for (const g of list) {
+      for (const it of g.items) if (!(it in m)) m[it] = g.city || 'İzmir'
+    }
+  }
+  return m
+})()
+// Şehir: listeden ya da metinde "kuşadası" geçiyorsa Kuşadası, yoksa İzmir.
+export function venueCity(place) {
+  if (VENUE_CITY[place]) return VENUE_CITY[place]
+  return /ku[sş]adas/i.test(place || '') ? 'Kuşadası' : 'İzmir'
+}
+// Harita/arama için şehrin tam hali (il dahil).
+export function venueRegionQuery(place) {
+  return venueCity(place) === 'Kuşadası' ? 'Kuşadası, Aydın' : 'İzmir'
+}
 
 // Haritada net POI'si olmayan park/sahil/jenerik sahalar için yaklaşık koordinat
 // (OpenStreetMap'ten mahalle/park merkezleri). Buradakiler için pin doğrudan koordinata düşer;
@@ -100,6 +122,9 @@ export const VENUE_COORDS = {
   'İnciraltı Spor Tesisleri Basketbol Alanı': { lat: 38.4087, lng: 27.0352 },
   'Aşık Veysel Rekreasyon Alanı Basketbol Sahaları': { lat: 38.4673, lng: 27.2100 },
   'Aşık Veysel Rekreasyon Alanı Voleybol Sahası': { lat: 38.4673, lng: 27.2100 },
+  // Kuşadası (Aydın)
+  'Kuşadası Tenis Kulübü (Kadınlar Denizi)': { lat: 37.8475, lng: 27.2444 },
+  'Av. Doğa Tokuçoğlu Parkı (sokak basketi)': { lat: 37.8600, lng: 27.2590 },
 }
 export function venueCoords(place) {
   return VENUE_COORDS[place] || null

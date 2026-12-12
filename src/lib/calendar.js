@@ -1,4 +1,5 @@
 // Takvime ekleme — .ics (Apple/Outlook) ve Google Calendar linki. Backend yok.
+import { venueCity } from '../data/venues.js'
 
 const DURATION_MIN = 90
 
@@ -12,7 +13,7 @@ function parts(match) {
   const end = new Date(start.getTime() + DURATION_MIN * 60000)
   const label = match.sport === 'padel' ? 'Padel' : match.sport === 'halisaha' ? 'Halı saha' : 'Maç'
   const title = `BirEksik · ${label} — ${match.place || 'Maç'}`
-  const loc = (match.place || '') + ' · İzmir'
+  const loc = (match.place || '') + ' · ' + venueCity(match.place)
   const link = `https://bireksik.com/#mac-${match.id}`
   const desc = [match.note ? `"${match.note}"` : '', `Seviye: ${match.level || '-'}`, link].filter(Boolean).join('\\n')
   return { start, end, title, loc, link, desc }
