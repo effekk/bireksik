@@ -953,7 +953,8 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 
 /* ---------- Çekiliş afişi (ana sayfa en üst, yatay) ---------- */
 /* Duyuru vitrini (carousel) */
-.rbn-wrap { position: relative; margin: 14px 0 20px; }
+.rbn-wrap { position: relative; margin: 14px 0 20px; overflow: hidden; border-radius: 18px; touch-action: pan-y; }
+.rbn-track { display: flex; will-change: transform; user-select: none; }
 .rbn-nav {
   position: absolute; top: 50%; transform: translateY(-50%); z-index: 4;
   width: 38px; height: 38px; border: 0; border-radius: 50%;
@@ -973,6 +974,7 @@ button, a, .seg-btn, .chip { -webkit-tap-highlight-color: transparent; }
 .rbn {
   position: relative;
   display: flex;
+  flex: 0 0 100%;
   align-items: center;
   overflow: hidden;
   min-height: 180px;
