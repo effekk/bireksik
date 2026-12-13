@@ -145,10 +145,9 @@ function InfoEditor({ onSave, onCancel }) {
   const [name, setName] = useState(ME.name)
   const [age, setAge] = useState(ME.age ? String(ME.age) : '')
   const [gender, setGender] = useState(ME.gender || '')
-  const [phone, setPhone] = useState(ME.phone || '')
   const [instagram, setInstagram] = useState(ME.instagram || '')
   return (
-    <form className="info-edit" onSubmit={(e) => { e.preventDefault(); if (name.trim()) onSave({ name: name.trim(), age: age ? Number(age) : null, gender: gender || null, phone: phone.trim(), instagram: cleanInstagram(instagram) }) }}>
+    <form className="info-edit" onSubmit={(e) => { e.preventDefault(); if (name.trim()) onSave({ name: name.trim(), age: age ? Number(age) : null, gender: gender || null, instagram: cleanInstagram(instagram) }) }}>
       <label>Adın (diğerleri böyle görecek)
         <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Örn: Efe K." required />
       </label>
@@ -163,9 +162,6 @@ function InfoEditor({ onSave, onCancel }) {
           </select>
         </label>
       </div>
-      <label>Telefon <small>(maç hatırlatmaları için)</small>
-        <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="05xx xxx xx xx" />
-      </label>
       <label>Instagram
         <div className="ig-input"><span>@</span><input value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="kullanici.adi" autoCapitalize="none" autoCorrect="off" /></div>
       </label>

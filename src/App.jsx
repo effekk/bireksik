@@ -112,7 +112,6 @@ export default function App() {
         level_voleybol: f.level.voleybol,
         level_basket: f.level.basket,
         positions: f.positions,
-        phone: f.phone || null,
         instagram: f.instagram || null,
         onboarded: true,
       }).eq('id', profile.id).select().single()
@@ -181,9 +180,9 @@ function MainApp({ profile, setProfile, email }) {
     if (error) return setToast('Kaydedilemedi: ' + trError(error))
     setProfile(data)
   }
-  const saveInfo = async ({ name, age, gender, phone, instagram }) => {
+  const saveInfo = async ({ name, age, gender, instagram }) => {
     const { data, error } = await supabase.from('profiles')
-      .update({ name, age: age ?? null, gender: gender || null, phone: phone || null, instagram: instagram || null })
+      .update({ name, age: age ?? null, gender: gender || null, instagram: instagram || null })
       .eq('id', profile.id).select().single()
     if (error) return setToast('Kaydedilemedi: ' + trError(error))
     Object.assign(ME, { name: data.name, age: data.age || null, gender: data.gender || '', instagram: data.instagram || '' })

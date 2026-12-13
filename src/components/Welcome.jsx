@@ -16,7 +16,6 @@ export default function Welcome({ onDone }) {
   const [sports, setSports] = useState(['padel', 'halisaha'])
   const [level, setLevel] = useState(LEVEL_INIT)
   const [positions, setPositions] = useState([])
-  const [phone, setPhone] = useState('')
   const [instagram, setInstagram] = useState('')
   const [photoFile, setPhotoFile] = useState(null)
   const [preview, setPreview] = useState('')
@@ -62,7 +61,6 @@ export default function Welcome({ onDone }) {
         sports,
         level,
         positions: sports.includes('halisaha') ? positions : [],
-        phone: phone.trim(),
         instagram: cleanInstagram(instagram),
       })
     } catch (e) {
@@ -112,9 +110,6 @@ export default function Welcome({ onDone }) {
           </label>
         </div>
 
-        <label className="wel-field">Telefon <small>(maç hatırlatmaları için, isteğe bağlı)</small>
-          <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="05xx xxx xx xx" />
-        </label>
 
         <label className="wel-field">Instagram <small>(isteğe bağlı — kiminle oynadığın görünsün)</small>
           <div className="ig-input"><span>@</span><input value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="kullanici.adi" autoCapitalize="none" autoCorrect="off" /></div>
