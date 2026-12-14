@@ -1,0 +1,65 @@
+/* Uygulama/site açılış animasyonu — sadece daireler */
+.appsplash{
+  position:fixed; inset:0; z-index:9999;
+  display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(180deg,#12824f 0%,#0a4d31 100%);
+  /* iPhone çentik/altı güvenli alan */
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  will-change:opacity,transform;
+}
+/* Çıkış: hafifçe büyüyüp solar (açılma hissi) */
+.appsplash.out{
+  opacity:0; transform:scale(1.08);
+  transition:opacity .55s ease, transform .55s cubic-bezier(.4,0,.2,1);
+}
+
+/* Mobil: 2x2 */
+.appsplash .mark{
+  display:grid;
+  grid-template-columns:repeat(2, auto);
+  gap:24px; justify-items:center; align-items:center;
+}
+/* Masaüstü: 4'ü yan yana */
+@media (min-width:700px){
+  .appsplash .mark{ grid-template-columns:repeat(4, auto); gap:30px; }
+}
+
+.appsplash .dot{
+  width:60px; height:60px; border-radius:50%;
+  background:#fff;
+  transform:scale(0); opacity:0;
+  animation:asplash-pop .5s cubic-bezier(.2,.8,.2,1) both;
+}
+.appsplash .dot:nth-child(1){ animation-delay:.05s; }
+.appsplash .dot:nth-child(2){ animation-delay:.17s; }
+.appsplash .dot:nth-child(3){ animation-delay:.29s; }
+
+/* Son halka: tekerlek gibi 2 tur atıp yavaşlayarak durur */
+.appsplash .ring{
+  width:56px; height:56px; border-radius:50%;
+  border:7px dashed #e4f24b;
+  opacity:0;
+  animation:asplash-fadein .4s ease .4s both,
+            asplash-wheel 1.2s cubic-bezier(.2,.65,.3,1) .4s both;
+}
+
+@keyframes asplash-pop{
+  0%{ transform:scale(0); opacity:0; }
+  60%{ transform:scale(1.15); opacity:1; }
+  100%{ transform:scale(1); opacity:1; }
+}
+@keyframes asplash-fadein{
+  from{ opacity:0; }
+  to{ opacity:1; }
+}
+@keyframes asplash-wheel{
+  from{ transform:rotate(0); }
+  to{ transform:rotate(720deg); }
+}
+
+/* Animasyonu azaltmak isteyen kullanıcılar (erişilebilirlik) */
+@media (prefers-reduced-motion:reduce){
+  .appsplash .dot{ animation-duration:.01ms; }
+  .appsplash .ring{ animation:asplash-fadein .2s ease both; }
+  .appsplash.out{ transition-duration:.2s; }
+}
